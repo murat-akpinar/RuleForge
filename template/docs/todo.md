@@ -1,31 +1,31 @@
-# Görevler
+# Tasks
 
-Kurallar:
-- Her kutucuk tek oturumda ve tek commit'te biter. Büyükse böl.
-- Her kutucukta en az bir ölçülebilir kabul kriteri vardır.
-- **Her fazın son kutucuğu güvenlik ve test kapanışıdır.** Atlanamaz, geçmeden sonraki faza geçilmez.
+Rules:
+- Every box is finished in one session and one commit. If it's big, split it.
+- Every box has at least one measurable acceptance criterion.
+- **The last box of every phase is the security and test closure.** It cannot be skipped; the next phase doesn't start until it passes.
 
-## Faz 1: Altyapı
+## Phase 1: Infrastructure
 
-- [ ] Tüm servisler nginx arkasında ayağa kalkar
-  - Kabul: `docker compose up -d` sonrası tüm servisler `healthy`
-  - Kabul: `curl -s -o /dev/null -w "%{http_code}" localhost/api/health` → `200`
-  - Kabul: nginx dışında hiçbir serviste `ports:` yok
+- [ ] All services come up behind nginx
+  - Acceptance: after `docker compose up -d` every service is `healthy`
+  - Acceptance: `curl -s -o /dev/null -w "%{http_code}" localhost/api/health` → `200`
+  - Acceptance: no service other than nginx has `ports:`
 
-- [ ] Faz kapanışı: güvenlik ve test
-  - Kabul: testler geçiyor → `<test komutu>`
-  - Kabul: yeni kodda satır kapsamı ≥ %80 → `<kapsam komutu>`
-  - Kabul: format ve lint temiz → `<lint komutu>`
-  - Kabul: bağımlılık taraması temiz → `<npm audit --audit-level=high | pip-audit | govulncheck>`
-  - Kabul: imaj taraması temiz → `docker scout cves --only-severity critical,high <imaj>` veya `trivy image --severity CRITICAL,HIGH <imaj>`
-  - Kabul: sır sızıntısı yok → `git log -p <faz başı>..HEAD | grep -nEi '(password|secret|token|api[_-]?key)[[:space:]]*[:=]'` boş
-  - Kabul: `.claude/rules/security.md` kontrol listesi gözden geçirildi; bulgular ya düzeltildi ya karar kaydına yazıldı
-  - Kabul: `.env.example` güncel, `docs/MAP.md` güncel
+- [ ] Phase closure: security and tests
+  - Acceptance: tests pass → `<test command>`
+  - Acceptance: line coverage on new code ≥ 80% → `<coverage command>`
+  - Acceptance: format and lint clean → `<lint command>`
+  - Acceptance: dependency scan clean → `<npm audit --audit-level=high | pip-audit | govulncheck>`
+  - Acceptance: image scan clean → `docker scout cves --only-severity critical,high <image>` or `trivy image --severity CRITICAL,HIGH <image>`
+  - Acceptance: no secret leaks → `git log -p <phase start>..HEAD | grep -nEi '(password|secret|token|api[_-]?key)[[:space:]]*[:=]'` is empty
+  - Acceptance: the `.claude/rules/security.md` checklist was reviewed; findings were either fixed or written to a decision record
+  - Acceptance: `.env.example` up to date, `docs/MAP.md` up to date
 
-## Faz 2: <ad>
+## Phase 2: <name>
 
-- [ ] <iş>
-  - Kabul: <ölçülebilir kriter>
+- [ ] <task>
+  - Acceptance: <measurable criterion>
 
-- [ ] Faz kapanışı: güvenlik ve test
-  - <Faz 1'deki kapanış kutucuğunun aynısı>
+- [ ] Phase closure: security and tests
+  - <Same as the Phase 1 closure box>

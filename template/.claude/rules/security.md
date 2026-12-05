@@ -5,44 +5,44 @@ paths:
   - "**/*.sql"
 ---
 
-# Güvenlik ve Kod Kalitesi
+# Security and Code Quality
 
-Kaynak: OWASP Top 10 ve SonarQube "Sonar way" kural seti. Kod yazarken uyulur, faz kapanışında tek tek kontrol edilir.
+Source: OWASP Top 10 and the SonarQube "Sonar way" rule set. Followed while writing code, checked item by item at phase closure.
 
-## Sır yönetimi
-- Sır, şifre, token, API anahtarı ve bağlantı adresi koda, teste, log'a veya örnek veriye girmez. Yalnızca env değişkeni.
-- Yeni env değişkeni eklenince `.env.example`'a da eklenir (yalnızca isim ve kısa açıklama, değer değil).
-- Log'a giden veri maskelenir: şifre, token, kimlik numarası, kart, e-posta.
+## Secrets
+- Secrets, passwords, tokens, API keys and connection strings never go into code, tests, logs or sample data. Env variables only.
+- When a new env variable is added, it is added to `.env.example` too (name and short description only, no value).
+- Data going to logs is masked: passwords, tokens, ID numbers, cards, emails.
 
-## Girdi ve çıktı
-- Dış girdi sunucu tarafında şemayla doğrulanır: tip, uzunluk, aralık, biçim, izinli değerler. İstemci doğrulaması güvenlik kontrolü değildir.
-- SQL yalnızca parametreli sorguyla yazılır. String birleştirme yasak; ORM kullanılıyorsa raw SQL de parametreli olur.
-- Kabuk komutu çalıştırılırken shell kullanılmaz, argüman dizisi verilir. Kullanıcı verisi komut satırına gömülmez.
-- HTML çıktısı şablon motorunun otomatik kaçışıyla üretilir. `innerHTML` ve `dangerouslySetInnerHTML` kullanılmaz.
-- Dosya yükleme: tip magic byte ile doğrulanır, rastgele ad verilir, webroot dışında saklanır, boyut sınırlanır.
-- Dış adrese istek kullanıcı girdisinden türetiliyorsa izinli alan adı listesi uygulanır (SSRF).
+## Input and output
+- External input is validated server-side against a schema: type, length, range, format, allowed values. Client-side validation is not a security control.
+- SQL is written only with parameterized queries. String concatenation is forbidden; with an ORM, raw SQL is parameterized too.
+- When running shell commands, don't use a shell; pass an argument array. User data is never embedded in a command line.
+- HTML output is produced with the template engine's auto-escaping. `innerHTML` and `dangerouslySetInnerHTML` are not used.
+- File uploads: type is validated by magic bytes, a random name is assigned, stored outside the webroot, size is limited.
+- If an outbound request URL is derived from user input, an allowlist of domains is enforced (SSRF).
 
-## Kimlik ve yetki
-- Yetki kontrolü servis katmanında yapılır. Arayüzde gizlemek kontrol değildir.
-- Her kayıt erişiminde sahiplik kontrolü yapılır: kayıt gerçekten bu kullanıcıya mı ait.
-- Şifre argon2id veya bcrypt (cost ≥ 12) ile saklanır. Kendi hash veya şifreleme algoritmanı yazma.
-- Token ömrü kısadır ve çıkış sonrası geçersiz kılınabilir olmalıdır.
-- Güvenlik amaçlı rastgelelik kriptografik üreteçten alınır (`secrets`, `crypto.randomBytes`), `random`/`Math.random` kullanılmaz.
-- Hata yanıtı iç bilgi sızdırmaz: stack trace, SQL hatası, dosya yolu, sürüm bilgisi dışarı çıkmaz.
+## Authentication and authorization
+- Authorization is checked in the service layer. Hiding something in the UI is not a check.
+- Every record access checks ownership: does this record really belong to this user.
+- Passwords are stored with argon2id or bcrypt (cost ≥ 12). Don't write your own hash or encryption algorithm.
+- Tokens are short-lived and must be revocable after logout.
+- Security-relevant randomness comes from a cryptographic generator (`secrets`, `crypto.randomBytes`), not `random`/`Math.random`.
+- Error responses leak no internals: no stack traces, SQL errors, file paths or version info.
 
-## SonarQube kuralları
-- Cognitive complexity fonksiyon başına ≤ 15. Aşarsa fonksiyon bölünür.
-- Fonksiyon ≤ 50 satır, parametre ≤ 5, iç içe blok ≤ 3 seviye.
-- Duplikasyon ≤ %3. Aynı blok üçüncü kez yazılacaksa ortak fonksiyona çıkar ve `docs/MAP.md` → Ortak yardımcılar bölümüne yazılır.
-- Boş `catch` yok. Hata ya işlenir ya bağlam eklenip yükseltilir; yutulup `null` dönülmez.
-- Ölü kod ve yorum satırına alınmış kod commit'lenmez, geçmiş zaten git'te.
-- Sihirli sayı ve metin yok, isimlendirilmiş sabit kullanılır.
-- `any`, örtük tip ve tip zorlama yok. Public fonksiyonların dönüş tipi açıktır.
-- Kaynaklar (dosya, bağlantı, soket) `with` / `defer` / `try-finally` ile kapatılır.
-- Kodda `TODO` bırakılmaz; iş `docs/todo.md`'ye kutucuk olarak girer.
-- Dallanma, hesaplama veya yetki kontrolü içeren her fonksiyon en az bir testle gelir.
+## SonarQube rules
+- Cognitive complexity ≤ 15 per function. If exceeded, split the function.
+- Function ≤ 50 lines, ≤ 5 parameters, ≤ 3 levels of nested blocks.
+- Duplication ≤ 3%. If the same block is about to be written a third time, extract a shared function and list it under `docs/MAP.md` → Shared helpers.
+- No empty `catch`. An error is either handled or re-raised with context; never swallowed to return `null`.
+- No dead code or commented-out code is committed; history is already in git.
+- No magic numbers or strings; use named constants.
+- No `any`, implicit types or type coercion. Public functions have explicit return types.
+- Resources (files, connections, sockets) are closed with `with` / `defer` / `try-finally`.
+- No `TODO` left in code; the work goes into `docs/todo.md` as a box.
+- Every function containing branching, computation or an authorization check comes with at least one test.
 
-## Faz kapanış kapısı
-- Yeni kodda satır kapsamı ≥ %80, duplikasyon ≤ %3, yeni blocker/critical bulgu 0.
-- Bağımlılık ve imaj taramasında kritik veya yüksek CVE yok.
-- Sonar sunucusu kurulursa `sonar-project.properties` tek bir kutucukta eklenir; o güne kadar bu liste elle kontrol edilir.
+## Phase closure gate
+- Line coverage on new code ≥ 80%, duplication ≤ 3%, zero new blocker/critical findings.
+- No critical or high CVEs in dependency and image scans.
+- If a Sonar server is set up, `sonar-project.properties` is added in a single box; until then this list is checked by hand.

@@ -3,6 +3,6 @@ tmp/
 .env.local
 *.log
 
-# kişisel, paylaşılmaz
+# personal, not shared
 CLAUDE.local.md
 .claude/settings.local.json

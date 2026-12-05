@@ -1,0 +1,71 @@
+---
+name: project-setup
+description: Performs the initial setup of an empty project - discovery, infrastructure decisions, skeleton and todo list. Run while docs/PROJECT.md is not filled in. No application code is written.
+---
+
+# Project setup
+
+This skill makes the project **ready to code**. It writes no application code, not even a hello-world. Code comes later, box by box from `docs/todo.md`.
+
+Order: discovery → decisions → skeleton → todo → first commit. Get the user's approval at the end of every phase; don't move on without it.
+
+## 0. Pre-check
+- If the directory holds files other than the template, stop and ask: is this an empty project?
+- Check that `git config user.name` and `git config user.email` are set. If not, stop and ask; never invent an identity.
+- If `git rev-parse --git-dir` fails, `git init -b main`. If a repo exists and the branch is `master`, `git branch -M main`.
+
+## 1. Discovery
+Ask the user one at a time and collect the answers:
+- Which language for `docs/`, commit descriptions and status summaries? (Default: English.) Write the answer into the **Language** section of `CLAUDE.md`, replacing the placeholder, and use that language from here on.
+- What are we building, who will use it, what is the core flow?
+- What is in v1 scope? More importantly: what is deliberately **not** in v1?
+- Is there source material? If so, ask them to put it in `tmp/` and fill in `tmp/README.md` themselves. `tmp/` is read-only: you read files there but never change them.
+
+Write the answers to `docs/PROJECT.md` and get it approved.
+
+## 2. Decisions
+Propose decisions one at a time, with reasoning, and get approval. Each approved decision is written to `docs/decisions/NNN-topic.md` (template: `docs/decisions/0000-template.md`).
+
+Order:
+1. **Components.** nginx always exists and is the single entry point. `backend`, `frontend`, `db`, `worker`, `cache` are added only if this project needs them. No component without a reason.
+2. **Stack.** Language, framework and version for each component. Prefer the simplest option the user knows that fits the project.
+3. **Architecture pattern.** Layers, module boundaries, API style, error format.
+4. **Data.** Database, schema approach, migration tool. Skip this decision if there is no db component.
+5. **Dev loop.** Which directory is bind-mounted in `compose.override.yaml`, how hot reload works, what the test and lint commands are.
+
+Write the test, format and lint commands into the **Commands** section of `CLAUDE.md`; no `<filled in during setup>` placeholders may remain there.
+
+## 3. Skeleton
+Generate according to the decisions, without application code:
+- A directory and Dockerfile for each component (multi-stage, pinned image version, non-root user).
+- `nginx/Dockerfile` and `nginx/nginx.conf`: `nginxinc/nginx-unprivileged`, 8080 inside the container.
+- `compose.yaml` and `compose.override.yaml`: only the nginx port on the host, healthchecks, `depends_on: condition: service_healthy`.
+- `.env.example`: every required variable name. Don't create `.env` yourself; the user fills it in.
+- A `.dockerignore` in every component directory (the root file does not apply to sub-contexts).
+- Details are in `.claude/rules/docker.md`; follow it.
+
+Verify: `docker compose config --quiet` must return without errors. Don't use the form that prints output; it shows env values.
+
+## 4. todo.md
+Have the `architect` agent draft the phases from `docs/PROJECT.md` and `docs/decisions/`, then send the draft to the `plan-reviewer` agent. If it returns FIX, send the findings back to `architect`; at most 2 rounds. The draft must satisfy:
+- Every box fits in one session and one commit, and has a measurable acceptance criterion.
+- The first box of Phase 1 is always: all services come up behind nginx and `/api/health` returns 200.
+- **The last box of every phase is the security and test closure.** Copy the closure template in `docs/todo.md` and fill in the commands for this project's stack. This box cannot be skipped; the next phase doesn't start until the closure passes.
+
+Show the reviewed draft to the user, take their corrections, then write it.
+
+## 5. First commit
+- Fill in `docs/MAP.md` according to the created directories.
+- Ask for the remote (address, and whether the repo is private). If none is given, push is skipped; tell the user.
+- Commit. git-cliff doesn't work in an empty repo (`reference 'refs/heads/main' not found`), so the first commit reverses the order: commit first, then changelog, then amend. For later boxes the normal order in `CLAUDE.md` applies.
+  ```
+  git add -A
+  git commit -m "chore: project skeleton"
+  git cliff -o CHANGELOG.md
+  git add CHANGELOG.md
+  git commit --amend --no-edit
+  ```
+- Identity check: `git log -1 --format='%an <%ae>%n%B'` must show the user's identity and `grep -i claude` must come back empty. If there is any Claude trace, fix the commit with `git commit --amend` and warn the user.
+- If there is a remote, `git push -u origin <branch>`.
+
+Then stop and say: decisions and skeleton are ready, you can `/clear` and start with the first box.

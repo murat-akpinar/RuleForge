@@ -7,37 +7,37 @@ paths:
   - "nginx/**"
 ---
 
-# Docker ve Ağ
+# Docker and Networking
 
-## Ağ
-- Host'a yalnızca nginx port açar: `ports: ["${HTTP_PORT:-80}:8080"]`. Başka hiçbir serviste `ports:` yoktur, veritabanı dahil.
-- Servisler birbirine iç ağ üzerinden servis adıyla erişir. Veritabanına elle erişim: `docker compose exec db psql -U <user> <db>`.
-- Tüm dış trafik nginx'ten geçer: `/` → frontend, `/api` → backend.
+## Network
+- Only nginx publishes a port to the host: `ports: ["${HTTP_PORT:-80}:8080"]`. No other service has `ports:`, the database included.
+- Services reach each other over the internal network by service name. Manual database access: `docker compose exec db psql -U <user> <db>`.
+- All external traffic goes through nginx: `/` → frontend, `/api` → backend.
 
-## İmajlar
-- Sürümler sabit (`postgres:16.4-alpine`). `latest` kullanılmaz.
-- nginx için `nginxinc/nginx-unprivileged` kullanılır; resmi `nginx` imajı master process'i root ile çalıştırır. Bu imaj container içinde 8080 dinler.
-- Multi-stage build: derleme araçları runtime imajında kalmaz.
-- Container root ile çalışmaz (`USER app`). Resmi postgres/redis imajlarına `user:` verme, kendileri düşürür.
-- `.dockerignore` build context'in kökünden okunur. `build: ./backend` yazıldığında kökteki `.dockerignore` **geçerli değildir**; her bileşen kendi `.dockerignore`'unu taşır (en az `.env`, `tmp/`, testler, bağımlılık dizinleri). Kökteki dosya yalnızca `context: .` kullanıldığında devreye girer.
+## Images
+- Versions are pinned (`postgres:16.4-alpine`). `latest` is not used.
+- Use `nginxinc/nginx-unprivileged` for nginx; the official `nginx` image runs the master process as root. This image listens on 8080 inside the container.
+- Multi-stage builds: build tools do not stay in the runtime image.
+- Containers don't run as root (`USER app`). Don't give `user:` to the official postgres/redis images; they drop privileges themselves.
+- `.dockerignore` is read from the root of the build context. With `build: ./backend`, the root `.dockerignore` **does not apply**; every component carries its own `.dockerignore` (at least `.env`, `tmp/`, tests, dependency directories). The root file applies only with `context: .`.
 
-## Sağlık ve başlangıç sırası
-- Her servisin `healthcheck`'i olur, `depends_on` → `condition: service_healthy`. Aksi halde nginx backend hazır olmadan açılır ve 502 döner.
-- alpine/slim imajlarda `curl` yoktur: `wget -qO- http://localhost:8000/api/health || exit 1` ya da dile özgü bir kontrol kullan.
-- Backend `/api/health` sunar: bağımlılıklarını (veritabanı vb.) kontrol eder, sürüm ve yapılandırma sızdırmaz.
+## Health and startup order
+- Every service has a `healthcheck`, and `depends_on` → `condition: service_healthy`. Otherwise nginx comes up before the backend is ready and returns 502.
+- alpine/slim images have no `curl`: use `wget -qO- http://localhost:8000/api/health || exit 1` or a language-specific check.
+- The backend serves `/api/health`: it checks its dependencies (database etc.) and leaks no version or configuration.
 
-## Ayarlar ve veri
-- Ayarlar yalnızca env değişkenlerinden okunur. Yeni değişken eklenince `.env.example` da güncellenir.
-- Kalıcı veri named volume'de tutulur. Loglar stdout'a yazılır, container içinde log dosyası tutulmaz.
-- Dosya adları: `compose.yaml` (temel/prod) ve `compose.override.yaml` (dev: bind mount, hot reload). Override otomatik birleşir; `-f compose.yaml` verildiğinde yüklenmez, prod benzeri çalıştırma budur.
+## Settings and data
+- Settings are read only from env variables. When a new variable is added, `.env.example` is updated too.
+- Persistent data lives in named volumes. Logs go to stdout; no log files inside containers.
+- File names: `compose.yaml` (base/prod) and `compose.override.yaml` (dev: bind mount, hot reload). The override merges automatically; with `-f compose.yaml` it is not loaded, and that is the production-like run.
 
 ## nginx
 - `server_tokens off;`
-- `client_max_body_size` açıkça ayarlanır.
-- Güvenlik header'ları: `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, projeye uygun bir CSP.
-- Upstream'e `X-Forwarded-For` ve `X-Forwarded-Proto` geçirilir; gerçek istemci IP'si loglanır.
-- TLS gerekirse ayrı bir karar kaydı ve todo kutucuğu açılır. Lokal geliştirmede düz http kullanılır.
+- `client_max_body_size` is set explicitly.
+- Security headers: `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, a CSP suited to the project.
+- `X-Forwarded-For` and `X-Forwarded-Proto` are passed upstream; the real client IP is logged.
+- If TLS is needed, a separate decision record and todo box are opened. Local development uses plain http.
 
-## Doğrulama
-- `docker compose config --quiet` — sözdizimi kontrolü. Çıktı basan biçim env değerlerini çözüp gösterir, kullanma.
-- `docker compose up -d && docker compose ps` — tüm servisler `healthy` olmalı.
+## Verification
+- `docker compose config --quiet` — syntax check. The printing form resolves and shows env values; don't use it.
+- `docker compose up -d && docker compose ps` — every service must be `healthy`.

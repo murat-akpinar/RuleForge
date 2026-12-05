@@ -1,23 +1,23 @@
-# Proje
+# Project
 
-> Bu dosya boşken kurulum yapılmamış demektir. `kurulum` skill'i doldurur.
+> If this file is empty, setup has not been done. The `project-setup` skill fills it in.
 
-## Amaç
-<Ne geliştiriyoruz, hangi sorunu çözüyor, kim kullanacak.>
+## Goal
+<What we are building, what problem it solves, who will use it.>
 
-## v1 kapsamı
-- <Temel akış 1>
-- <Temel akış 2>
+## v1 scope
+- <Core flow 1>
+- <Core flow 2>
 
-## v1 dışı (bilerek yapılmayanlar)
-- <Sonraya bırakılan, gerekçesiyle>
+## Out of v1 (deliberately not done)
+- <Deferred item, with reason>
 
-## Bileşenler
-| Bileşen | Görev | Stack |
+## Components
+| Component | Role | Stack |
 |---|---|---|
-| nginx | tek giriş kapısı, yönlendirme | nginxinc/nginx-unprivileged |
-| <backend> | <görev> | <stack> |
+| nginx | single entry point, routing | nginxinc/nginx-unprivileged |
+| <backend> | <role> | <stack> |
 
-## Kararlar
-`docs/decisions/` altındadır. Güncel liste:
-- <NNN-konu.md — tek satır özet>
+## Decisions
+Kept under `docs/decisions/`. Current list:
+- <NNN-topic.md — one-line summary>

@@ -4,99 +4,120 @@
 
 # RuleForge
 
-Boş bir dizine kopyalanıp Claude Code ile projeye başlamak için hazırlanmış şablon. Amaç: **önce kararlar, sonra iskelet, en son kod.**
+🇬🇧 English · 🇹🇷 [Türkçe](README_TR.md)
 
-## Kullanım
+A template you copy into an empty directory to start a project with Claude Code. The idea: **decisions first, then the skeleton, code last.**
+
+## Usage
 
 ```bash
-cp -r ~/GIT/RuleForge/template/. ~/yeni-projem/
-cd ~/yeni-projem && claude
+git clone https://github.com/murat-akpinar/RuleForge.git
+cp -r RuleForge/template/. ~/my-new-project/
+cd ~/my-new-project && claude
 ```
 
-`docs/PROJECT.md` boş olduğu için Claude `kurulum` skill'ini çalıştırır:
+Because `docs/PROJECT.md` is empty, Claude runs the `project-setup` skill. Its first question is the language for docs and commit descriptions (default English); the template itself is in English.
 
 ```
-keşif → kararlar (ADR) → iskelet → todo.md → ilk commit → dur
+discovery → decisions (ADR) → skeleton → todo.md → first commit → stop
 ```
 
-Uygulama kodu bu aşamada yazılmaz. Container'ları ayağa kaldırmak bile `docs/todo.md`'nin ilk kutucuğudur.
+No application code is written at this stage. Even bringing the containers up is the first box of `docs/todo.md`.
 
-## İçindekiler
+## Contents
 
-| Dosya | Ne yapar |
+| File | What it does |
 |---|---|
-| `CLAUDE.md` | Her oturumda yüklenen proje kuralları: dil, iş akışı, commit protokolü, sınırlar |
-| `.claude/settings.json` | Claude imzasını kapatır, tehlikeli komutları engeller veya onaya bağlar; Sonnet ana model, Opus danışman (`advisorModel`), Haiku yalnızca `kesif` alt ajanında |
-| `.claude/rules/docker.md` | Yalnızca Dockerfile / compose / nginx dosyalarına dokunulurken yüklenir |
-| `.claude/rules/security.md` | Yalnızca kaynak dosyalara dokunulurken yüklenir: OWASP + SonarQube kuralları |
-| `.claude/skills/kurulum/` | Karar fazını yürüten kurulum akışı |
-| `.claude/agents/kesif.md` | Haiku ile çalışan salt okunur arama ajanı; tarama ana modelin bağlamını doldurmaz |
-| `docs/PROJECT.md` | Amaç, v1 kapsamı, bilerek kapsam dışı bırakılanlar |
-| `docs/MAP.md` | Dizinler, feature indeksi, ortak yardımcılar |
-| `docs/todo.md` | Fazlar ve kabul kriterli kutucuklar |
-| `docs/decisions/` | Altyapı kararları (ADR) |
-| `cliff.toml` | CHANGELOG üretimi, Türkçe grup başlıkları |
-| `tmp/` | Kaynak materyal. Git'e ve imaja girmez, Claude yalnızca okur |
+| `CLAUDE.md` | Project rules loaded every session: language, workflow, agents, commit protocol, limits |
+| `.claude/settings.json` | Turns off Claude attribution, blocks or gates dangerous commands; Sonnet main model, Opus advisor |
+| `.claude/rules/docker.md` | Loaded only when Dockerfile / compose / nginx files are touched |
+| `.claude/rules/security.md` | Loaded only when source files are touched: OWASP + SonarQube rules |
+| `.claude/skills/project-setup/` | The setup flow that runs the decision phase |
+| `.claude/agents/` | Subagents with their own model and effort level (below) |
+| `docs/PROJECT.md` | Goal, v1 scope, what is deliberately out of scope |
+| `docs/MAP.md` | Directories, feature index, shared helpers |
+| `docs/todo.md` | Phases and boxes with acceptance criteria |
+| `docs/decisions/` | Infrastructure decisions (ADR) |
+| `cliff.toml` | CHANGELOG generation |
+| `tmp/` | Source material. Kept out of git and images; Claude only reads it |
 
-## Çalışma düzeni
+## Working rhythm
 
-- **Kutucuk döngüsü:** tek kutucuk → doğrula (build, kabul kriteri, test, lint) → `[x]` → `MAP.md` güncelle → CHANGELOG ile tek commit → push → durum özeti → `/clear`.
-- **Faz kapanışı:** her fazın son kutucuğu güvenlik ve test kapanışıdır. Kapsam, bağımlılık taraması, imaj taraması, sır sızıntısı kontrolü geçmeden sonraki faza geçilmez.
-- **Docker:** host'a yalnızca nginx port açar, tüm trafik oradan geçer. Sabit imaj sürümü, multi-stage build, root olmayan kullanıcı, her serviste healthcheck.
-- **Kimlik:** commit'ler yalnızca senin git kimliğinle atılır. `Co-Authored-By`, `Generated with Claude` ve `Claude-Session` satırları çıkmaz; kurulum ilk commit'ten sonra bunu doğrular.
-- **Kod:** fonksiyonel ve tekrarsız. Yorum yalnızca "neden" açık değilse. Feature blokları `--- START FEATURE: <ad> ---` ile işaretlenir, `MAP.md` bu adlara referans verir.
+- **Box loop:** one box → verify (build, acceptance criteria, tests, lint) → `[x]` → update `MAP.md` → single commit with CHANGELOG → push → status summary → `/clear`.
+- **Phase closure:** the last box of every phase is the security and test closure. Coverage, dependency scan, image scan and secret-leak check must pass before the next phase.
+- **Docker:** only nginx publishes a port to the host; all traffic goes through it. Pinned image versions, multi-stage builds, non-root users, a healthcheck on every service.
+- **Identity:** commits go out under your git identity only. No `Co-Authored-By`, `Generated with Claude` or `Claude-Session` lines; setup verifies this after the first commit.
+- **Code:** functional and without duplication. Comments only when the "why" isn't obvious. Feature blocks are marked with `--- START FEATURE: <name> ---`, and `MAP.md` refers to these names.
 
-## Model dağılımı
+## Model allocation
 
-Bayrak gerekmez; ayarlar `.claude/settings.json` ve `.claude/agents/kesif.md` içinden kendiliğinden yüklenir.
+Kitchen logic: you don't send the head chef to chop carrots. The expensive model gets short, high-impact work (planning, review); the cheap model gets repetitive work (searching, running tests). No flags needed; everything loads from `.claude/` automatically.
 
-| Model | Rol | Nasıl devreye girer |
-|---|---|---|
-| Sonnet | Oturumu yönetir, kodu yazar | `"model": "sonnet"`. Kod yazan alt ajanlar da bunu kullanır |
-| Opus | Danışman: plan incelemesi, tekrar eden hata, bitirmeden önce kontrol | `"advisorModel": "opus"`. Ne zaman danışılacağına Sonnet karar verir |
-| Haiku | Dosya ve doküman taraması, paralel | `kesif` alt ajanı (`model: haiku`, yalnızca `Read, Grep, Glob`) |
+| Who | Model / effort | What it does | When it runs |
+|---|---|---|---|
+| Main session | Sonnet / default (medium) | Talks to you, writes the code | `settings.json` → `"model": "sonnet"` |
+| Advisor | Opus | Checks in when stuck and before finishing | `"advisorModel": "opus"` |
+| `scout` | Haiku | Searches code, files and web docs; read-only | Search tasks |
+| `architect` | Fable / high | Writes plans and the todo.md draft; read-only | Boxes touching more than one component, and setup step 4 |
+| `plan-reviewer` | Opus / high | Checks a plan against scope, decisions, box size and phase closure | Every plan architect produces; at most 2 rounds |
+| `test-runner` | Haiku | Runs tests, format and lint, returns only failures | Before a commit |
+| `security-reviewer` | Opus / high | Reviews auth, authorization, payment, session and secret code against `security.md` | When that code changes, before the commit |
 
-Bilinmesi gerekenler:
+Writing code deliberately stays in the main session: a subagent starts without the conversation's context, and splitting by area (frontend, payments) fragments that context. Payment and login code is not handed to the cheap model; it gets the strictest review instead.
 
-- `--model`, `ANTHROPIC_MODEL` veya oturum içinde `/model` ana modeli değiştirir.
-- Hangi alt ajanın çağrılacağını ana model seçer. Hazır Explore ajanını seçerse tarama Haiku'da değil, ana modelde yapılır.
-- `advisorModel` ve `--advisor` yardım çıktısında görünmez. İlk oturumda `/advisor` ile danışmanın açık olduğunu kontrol et.
-- `CLAUDE_CODE_SUBAGENT_MODEL=haiku` bilerek kullanılmadı: tüm alt ajanları, kod yazanlar dahil, Haiku'ya düşürür.
+### Customizing
 
-## Gereksinimler
+- **No Fable access, or too expensive:** in your personal `.claude/settings.local.json` (not committed), point the `fable` alias at another model. Per the docs, when `ANTHROPIC_DEFAULT_FABLE_MODEL` is set, `fable` resolves to it:
+  ```json
+  { "env": { "ANTHROPIC_DEFAULT_FABLE_MODEL": "claude-opus-5-5" } }
+  ```
+  Simpler: change the `model:` line in `.claude/agents/architect.md`.
+- **Call an agent by name:** `@agent-architect ...`. Otherwise the main model decides which agent to call from its `description`; that is guidance, not a guarantee.
+- **Force everything onto one model:** set `CLAUDE_CODE_SUBAGENT_MODEL=<model>` and `CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1` under `env`. This ignores the `model:` fields.
 
-- Claude Code 2.1+ (`.claude/rules/` ve `paths:` desteği için)
+Good to know:
+- `--model`, `ANTHROPIC_MODEL` or `/model` in a session changes the main model.
+- If the main model picks the built-in Explore agent, the search runs on the main model, not Haiku.
+- `advisorModel` and `--advisor` don't show up in help output. In the first session, check with `/advisor` that the advisor is on.
+- The skill has no `model:`: a skill's `model` applies only when you type `/project-setup` yourself, and only for that turn. Setup is a long Q&A, so planning is delegated to the `architect` agent instead.
+- `test-runner` and `security-reviewer` use `Bash`; only their instructions keep them from changing files, not a tool restriction.
+
+## Requirements
+
+- Claude Code 2.1+ (for `.claude/rules/` and `paths:`)
 - Docker Compose v2+
 - [git-cliff](https://git-cliff.org)
 
-## Doğrulama
+## Validation
 
-Şablon boş bir dizine kopyalanıp uçtan uca çalıştırıldı: backend (FastAPI) + db (PostgreSQL) + nginx, kurulum akışının ürettiği yapıyla.
+_The test below was run on 2026-09-12 with the earlier Turkish, subagent-free version of the template._
 
-_Test ortamı: Docker 29.7.2 · Compose v5.5.1 · git-cliff 2.14.1 · Claude Code 2.1.267 · 2026-09-12_
+The template was copied into an empty directory and run end to end: backend (FastAPI) + db (PostgreSQL) + nginx, with the structure produced by the setup flow.
 
-| Kontrol | Sonuç |
+_Test environment: Docker 29.7.2 · Compose v5.5.1 · git-cliff 2.14.1 · Claude Code 2.1.267 · 2026-09-12_
+
+| Check | Result |
 |---|---|
-| Kopyalama, gizli dosyalar dahil | 14 dosya eksiksiz |
-| `.env` ve `tmp/` git'e girmiyor | tüm geçmişte iz yok |
-| `docker compose config --quiet` | temiz |
-| Başlangıç sırası db → backend → nginx | healthcheck zinciriyle sırayla açıldı |
-| nginx üzerinden `/api/health` | `200`, `{"status":"ok"}` |
-| backend ve db host'a kapalı | `:8000` ve `:5432` erişilemez, yalnızca nginx portu açık |
-| Root olmayan kullanıcı | backend `app`, nginx `nginx` |
-| Güvenlik header'ları | `nosniff`, `DENY`, `Referrer-Policy` geldi |
-| Dev override: bind mount + hot reload | kod değişti, yanıt yeniden başlatmadan güncellendi |
-| `-f compose.yaml` (prod benzeri) | override yüklenmedi |
-| Kutucuk akışı: CHANGELOG + commit | tek commit, doğru kimlik, Claude izi yok |
-| `cliff.toml` çıktısı | Türkçe gruplarla üretildi, `--bumped-version` → `0.1.0` |
+| Copy, hidden files included | 14 files, complete |
+| `.env` and `tmp/` stay out of git | no trace in history |
+| `docker compose config --quiet` | clean |
+| Startup order db → backend → nginx | came up in order via the healthcheck chain |
+| `/api/health` through nginx | `200`, `{"status":"ok"}` |
+| backend and db closed to the host | `:8000` and `:5432` unreachable, only the nginx port open |
+| Non-root user | backend `app`, nginx `nginx` |
+| Security headers | `nosniff`, `DENY`, `Referrer-Policy` present |
+| Dev override: bind mount + hot reload | code changed, response updated without restart |
+| `-f compose.yaml` (production-like) | override not loaded |
+| Box flow: CHANGELOG + commit | single commit, correct identity, no Claude trace |
+| `cliff.toml` output | generated with grouped sections, `--bumped-version` → `0.1.0` |
 
-Test sırasında bulunup düzeltilen iki hata:
+Two bugs found and fixed during testing:
 
-1. **Boş depoda ilk commit kırıktı.** `git cliff`, henüz commit'i olmayan depoda `reference 'refs/heads/main' not found` ile düşüyordu. İlk commit artık ters sırada: önce commit, sonra changelog, sonra `--amend`. Ayrıca `git init -b main` eklendi.
-2. **Kökteki `.dockerignore` alt build context'lere uygulanmıyordu.** `build: ./backend` yazıldığında Docker dosyayı `backend/` içinde arar; `.env` veya `tmp/` imaja sızabilirdi. Artık her bileşen kendi `.dockerignore`'unu taşıyor.
+1. **The first commit in an empty repo was broken.** `git cliff` failed with `reference 'refs/heads/main' not found` in a repo with no commits. The first commit now runs in reverse order: commit, then changelog, then `--amend`. `git init -b main` was also added.
+2. **The root `.dockerignore` didn't apply to sub build contexts.** With `build: ./backend`, Docker looks for the file inside `backend/`; `.env` or `tmp/` could leak into the image. Every component now carries its own `.dockerignore`.
 
-Hata değil ama bilinmesi gereken: `server_tokens off` yalnızca sürüm numarasını gizler, `Server: nginx` başlığı kalır. Kaldırmak `headers-more` modülü ister, standart imajda yoktur.
+Not a bug, but worth knowing: `server_tokens off` only hides the version number; the `Server: nginx` header remains. Removing it needs the `headers-more` module, which isn't in the standard image.
 
-## Geçmiş
+## History
 
-Depo önceden `.rules/` altında 22 dosyalık, `CLAUDE.md`'deki `@` referanslarının elle açılıp kapatıldığı bir kural setiydi. Yerini yola göre otomatik yüklenen `.claude/rules/` dosyaları ve skill'ler aldı; eski set kaldırıldı. Git geçmişinde duruyor.
+The repo used to be a 22-file rule set under `.rules/`, with `@` references in `CLAUDE.md` toggled by hand. It was replaced by path-scoped `.claude/rules/` files and skills that load automatically; the old set was removed and remains in git history.

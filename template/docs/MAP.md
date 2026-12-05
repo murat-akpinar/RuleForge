@@ -1,22 +1,22 @@
-# Proje Haritası
+# Project Map
 
-Yer imleri. Bir dosya eklendiğinde, taşındığında, silindiğinde veya yeni feature marker açıldığında aynı commit içinde güncellenir. Kısa tutulur.
+Bookmarks. Updated in the same commit whenever a file is added, moved or deleted, or a new feature marker is opened. Kept short.
 
-## Dizinler
-- `nginx/nginx.conf` → yönlendirme kuralları, güvenlik header'ları
-- `<backend/src/...>` → <ne işe yarar>
+## Directories
+- `nginx/nginx.conf` → routing rules, security headers
+- `<backend/src/...>` → <what it is for>
 
-## Feature indeksi
-Koddaki `--- START FEATURE: <ad> ---` markerlarının karşılığı. Aramak için:
-`grep -rn "FEATURE: <ad>" --exclude-dir=.git --exclude-dir=tmp .`
+## Feature index
+Counterparts of the `--- START FEATURE: <name> ---` markers in the code. To search:
+`grep -rn "FEATURE: <name>" --exclude-dir=.git --exclude-dir=tmp .`
 
-| Feature | Nerede |
+| Feature | Where |
 |---|---|
 | <user-login> | <backend/src/auth/> |
 
-## Ortak yardımcılar
-Yeni bir şey yazmadan önce buraya bak. Aynı işi yapan varsa tekrar yazma.
+## Shared helpers
+Look here before writing something new. If something already does the job, don't write it again.
 
-| Ne yapar | Nerede |
+| What it does | Where |
 |---|---|
-| <istek doğrulama şeması> | <backend/src/common/validation> |
+| <request validation schema> | <backend/src/common/validation> |

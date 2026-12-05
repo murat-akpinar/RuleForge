@@ -18,4 +18,6 @@ for f in glob.glob('template/.claude/**/*.md', recursive=True):
 `cliff.toml` değiştiyse geçici bir depoda birkaç commit atıp `git cliff --with-commit "feat: x" -o CHANGELOG.md` çıktısına bak.
 
 ## Dil
-Dokümanlar ve commit açıklamaları Türkçe, kod ve tanımlayıcılar İngilizce. Commit başlığı Conventional Commits.
+- `template/` içindeki her şey İngilizce; üretilen projenin doküman dilini kurulum sorar.
+- `README.md` İngilizce, `README_TR.md` Türkçe; biri değişince diğeri aynı commit'te güncellenir.
+- Bu dosya ve commit açıklamaları Türkçe. Commit başlığı Conventional Commits.

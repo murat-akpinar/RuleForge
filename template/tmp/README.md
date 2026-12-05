@@ -1,9 +1,9 @@
-# Kaynak materyaller
+# Source material
 
-Bu dizin git'e ve imaja girmez, yedeği yoktur. Claude burayı **yalnızca okur**: silmez, taşımaz, üzerine yazmaz.
+This directory is kept out of git and images and has no backup. Claude **only reads** it: no deleting, moving or overwriting.
 
-Buraya bir dosya koyduğunda aşağıya bir satır ekle. `/clear` sonrası yeni oturum bu listeden ne olduğunu anlar.
+When you put a file here, add a line below. After `/clear`, a new session learns what's here from this list.
 
-| Dosya | Ne işe yarar |
+| File | What it is for |
 |---|---|
-| <ornek-brief.pdf> | <müşteri brief'i, v1 kapsamı buradan çıktı> |
+| <example-brief.pdf> | <client brief, v1 scope came from here> |
