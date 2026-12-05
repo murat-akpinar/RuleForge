@@ -16,7 +16,7 @@ Order: discovery → decisions → skeleton → todo → first commit. Get the u
 
 ## 1. Discovery
 Ask the user one at a time and collect the answers:
-- Which language for `docs/`, commit descriptions and status summaries? (Default: English.) Write the answer into the **Language** section of `CLAUDE.md`, replacing the placeholder, and use that language from here on.
+- Which language for `docs/`, commit descriptions and status summaries? (Default: English.) Write the answer into the **Language** section of `CLAUDE.md`, replacing the placeholder, translate the labels of the summary format in the **Workflow** section into it, and use that language from here on.
 - What are we building, who will use it, what is the core flow?
 - What is in v1 scope? More importantly: what is deliberately **not** in v1?
 - Is there source material? If so, ask them to put it in `tmp/` and fill in `tmp/README.md` themselves. `tmp/` is read-only: you read files there but never change them.

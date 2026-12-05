@@ -1,6 +1,6 @@
 ---
 name: plan-reviewer
-description: Checks a plan or a todo.md draft before it is implemented or shown to the user. Use whenever architect produces a plan.
+description: Checks a plan or a todo.md draft before it is implemented or shown to the user. Use proactively whenever architect produces a plan.
 model: opus
 effort: high
 tools: Read, Grep, Glob

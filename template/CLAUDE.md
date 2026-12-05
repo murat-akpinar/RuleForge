@@ -53,15 +53,15 @@ Each container lives in its own directory with its own Dockerfile (`backend/`, `
 Three sections: **Directories**, **Feature index**, **Shared helpers**. Updated in the same commit whenever a file is added, moved or deleted, or a new feature marker is opened. Kept short, not a file-by-file listing.
 
 ## Agents
-Defined in `.claude/agents/`. Delegate work to them instead of doing it in the main session:
-- `scout`: searching code and documents.
-- `architect` → `plan-reviewer`: for a box that touches more than one component or needs a new pattern, architect writes the plan and plan-reviewer checks it before any code. If plan-reviewer returns FIX, send the findings back to architect; at most 2 rounds, then ask me.
-- `test-runner`: running tests, lint and format before a commit.
-- `security-reviewer`: after changing authentication, authorization, payment, session or secret-handling code, before the commit.
+Defined in `.claude/agents/`. Delegate to them instead of doing the work in the main session:
+- `Explore`: searching code and documents (replaces the built-in Explore so searches run on Haiku).
+- `architect` → `plan-reviewer`: only for the todo.md draft in setup, the boxes of a new phase, or splitting a box that turned out too big for one commit. A normal box is already planned in `docs/todo.md`; don't re-plan it. If plan-reviewer returns FIX, send the findings back to architect; at most 2 rounds, then ask me.
+- `test-runner`: before every commit. The result is the exit codes it reports: any non-zero means no commit.
+- `security-reviewer`: after changing authentication, authorization, payment, session or secret-handling code, before the commit. Pass it the changed files (`git diff --name-only HEAD`).
 
 ## Workflow (for every box)
 1. Take one box and do only that. If you notice an out-of-scope need, don't do it; list it as "suggested" in the summary.
-2. Verify: build works, acceptance criteria met, tests pass, format and lint clean. If any one fails, no commit.
+2. Verify: build works, acceptance criteria met, `test-runner` reports exit 0 for tests, format and lint. If any one fails, no commit.
 3. Mark the box `[x]`, update `docs/MAP.md`. Check:
    `grep -rn "FEATURE:" --exclude-dir=.git --exclude-dir=tmp --exclude-dir=node_modules .`
    every name in the output must appear in MAP.

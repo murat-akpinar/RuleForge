@@ -57,11 +57,11 @@ Kitchen logic: you don't send the head chef to chop carrots. The expensive model
 |---|---|---|---|
 | Main session | Sonnet / medium | Talks to you, writes the code | `settings.json` → `"model": "sonnet"`, `"effortLevel": "medium"` |
 | Advisor | Opus | Checks in when stuck and before finishing | `"advisorModel": "opus"` |
-| `scout` | Haiku / medium | Searches code, files and web docs; read-only | Search tasks |
-| `architect` | Fable / high | Writes plans and the todo.md draft; read-only | Boxes touching more than one component, and setup step 4 |
+| `Explore` | Haiku / medium | Searches code, files and web docs; read-only | Search tasks. Replaces the built-in Explore, which would otherwise run on the main model |
+| `architect` | Fable / high | Writes the todo.md draft and phase plans; read-only | Setup step 4, a new phase, or a box too big for one commit. Not every box: todo.md is already the plan |
 | `plan-reviewer` | Opus / high | Checks a plan against scope, decisions, box size and phase closure | Every plan architect produces; at most 2 rounds |
-| `test-runner` | Haiku / medium | Runs tests, format and lint, returns only failures | Before a commit |
-| `security-reviewer` | Opus / high | Reviews auth, authorization, payment, session and secret code against `security.md` | When that code changes, before the commit |
+| `test-runner` | Haiku / medium | Runs tests, format and lint; reports each exit code and only the failures | Before every commit; any non-zero exit blocks it |
+| `security-reviewer` | Opus / high | Reviews auth, authorization, payment, session and secret code against `security.md`; cannot edit (no Bash) | When that code changes, before the commit |
 
 Writing code deliberately stays in the main session: a subagent starts without the conversation's context, and splitting by area (frontend, payments) fragments that context. Payment and login code is not handed to the cheap model; it gets the strictest review instead.
 
@@ -77,10 +77,24 @@ Writing code deliberately stays in the main session: a subagent starts without t
 
 Good to know:
 - `--model`, `ANTHROPIC_MODEL` or `/model` in a session changes the main model.
-- If the main model picks the built-in Explore agent, the search runs on the main model, not Haiku.
+- The advisor works only on the Anthropic API, Claude Platform on AWS and Claude Models on Google Cloud, not on Bedrock, Vertex or Foundry.
 - `advisorModel` and `--advisor` don't show up in help output. In the first session, check with `/advisor` that the advisor is on.
 - The skill has no `model:`: a skill's `model` applies only when you type `/project-setup` yourself, and only for that turn. Setup is a long Q&A, so planning is delegated to the `architect` agent instead.
-- `test-runner` and `security-reviewer` use `Bash`; only their instructions keep them from changing files, not a tool restriction.
+- `test-runner` needs `Bash`; only its instructions keep it from changing files. The other agents are read-only by tool list, which Claude Code enforces.
+- Why these choices: the docs recommend Haiku for simple subagent jobs, Sonnet for most coding and the stronger model only for architecture and review, `medium` for scoped day-to-day work and `high` where verification matters. A subagent on the same model gives a fresh pair of eyes, not a smarter answer, so the reviewers run on a model above the one that wrote the work.
+
+## Optional plugins
+
+Not installed by the template; add them yourself in Claude Code:
+
+| Plugin | What it adds | Install |
+|---|---|---|
+| [superpowers](https://github.com/obra/superpowers) | Brainstorm → plan → execute skills, TDD and debugging discipline | `/plugin install superpowers@claude-plugins-official` |
+| [ponytail](https://github.com/DietrichGebert/ponytail) | "Lazy senior dev" mode: YAGNI, stdlib first, shortest working diff | `/plugin marketplace add DietrichGebert/ponytail` then `/plugin install ponytail@ponytail` |
+| security-guidance | Warns about risky patterns while editing | `/plugin install security-guidance@claude-plugins-official` |
+| frontend-design | Guidance for distinctive UI work | `/plugin install frontend-design@claude-plugins-official` |
+
+Watch for overlap: superpowers brings its own planning and execution flow, which competes with `project-setup` and `architect`. When two instructions conflict, Claude picks one arbitrarily. If you install it, let the template's flow own setup and phase planning.
 
 ## Requirements
 

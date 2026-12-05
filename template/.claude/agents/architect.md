@@ -1,6 +1,6 @@
 ---
 name: architect
-description: Writes the implementation plan for a new feature or a todo.md draft, before any code. Use for a box that touches more than one component or needs a new pattern, and in project-setup step 4. Read-only; returns the plan, does not write files.
+description: Writes the todo.md draft in project-setup, the boxes of a new phase, or the split of a box that turned out too big for one commit. Read-only; returns the plan, does not write files.
 model: fable
 effort: high
 tools: Read, Grep, Glob
