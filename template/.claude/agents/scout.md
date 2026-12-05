@@ -2,6 +2,7 @@
 name: scout
 description: Fast, read-only agent for searching files, code and documents, including web docs. Use it instead of Explore for searches like "where is X defined", "who calls Y", "what does this doc say about Z"; start independent searches in parallel.
 model: haiku
+effort: medium
 tools: Read, Grep, Glob, WebFetch
 ---
 

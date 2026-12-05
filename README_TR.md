@@ -55,12 +55,12 @@ Mutfak mantığı: baş şefi havuç doğramaya göndermezsin. Pahalı model kı
 
 | Kim | Model / efor | Ne yapar | Nasıl devreye girer |
 |---|---|---|---|
-| Ana oturum | Sonnet / varsayılan (medium) | Seninle konuşur, kodu yazar | `settings.json` → `"model": "sonnet"` |
+| Ana oturum | Sonnet / medium | Seninle konuşur, kodu yazar | `settings.json` → `"model": "sonnet"`, `"effortLevel": "medium"` |
 | Danışman | Opus | Takılınca ve bitirmeden önce kontrol | `"advisorModel": "opus"` |
-| `scout` | Haiku | Kod, dosya ve web dokümanı taraması; salt okunur | Arama işlerinde |
+| `scout` | Haiku / medium | Kod, dosya ve web dokümanı taraması; salt okunur | Arama işlerinde |
 | `architect` | Fable / high | Plan ve todo.md taslağı yazar; salt okunur | Birden çok bileşene dokunan kutucukta ve kurulumun 4. adımında |
 | `plan-reviewer` | Opus / high | Planı kapsam, kararlar, kutucuk boyutu ve faz kapanışına göre denetler | architect her plan ürettiğinde; en fazla 2 tur |
-| `test-runner` | Haiku | Test, format ve lint çalıştırır, yalnızca başarısızları döndürür | Commit öncesi |
+| `test-runner` | Haiku / medium | Test, format ve lint çalıştırır, yalnızca başarısızları döndürür | Commit öncesi |
 | `security-reviewer` | Opus / high | Giriş, yetki, ödeme, oturum ve sır kodunu `security.md`'ye göre inceler | Bu kodlar değiştiğinde, commit öncesi |
 
 Kod yazmak bilerek ana oturumda kalır: alt ajan konuşmanın bağlamı olmadan başlar, alana göre (ön yüz, ödeme) bölmek bağlamı parçalar. Ödeme ve giriş kodu ucuz modele verilmez; tam tersine en sıkı incelemeyi alır.

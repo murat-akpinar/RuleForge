@@ -55,12 +55,12 @@ Kitchen logic: you don't send the head chef to chop carrots. The expensive model
 
 | Who | Model / effort | What it does | When it runs |
 |---|---|---|---|
-| Main session | Sonnet / default (medium) | Talks to you, writes the code | `settings.json` → `"model": "sonnet"` |
+| Main session | Sonnet / medium | Talks to you, writes the code | `settings.json` → `"model": "sonnet"`, `"effortLevel": "medium"` |
 | Advisor | Opus | Checks in when stuck and before finishing | `"advisorModel": "opus"` |
-| `scout` | Haiku | Searches code, files and web docs; read-only | Search tasks |
+| `scout` | Haiku / medium | Searches code, files and web docs; read-only | Search tasks |
 | `architect` | Fable / high | Writes plans and the todo.md draft; read-only | Boxes touching more than one component, and setup step 4 |
 | `plan-reviewer` | Opus / high | Checks a plan against scope, decisions, box size and phase closure | Every plan architect produces; at most 2 rounds |
-| `test-runner` | Haiku | Runs tests, format and lint, returns only failures | Before a commit |
+| `test-runner` | Haiku / medium | Runs tests, format and lint, returns only failures | Before a commit |
 | `security-reviewer` | Opus / high | Reviews auth, authorization, payment, session and secret code against `security.md` | When that code changes, before the commit |
 
 Writing code deliberately stays in the main session: a subagent starts without the conversation's context, and splitting by area (frontend, payments) fragments that context. Payment and login code is not handed to the cheap model; it gets the strictest review instead.

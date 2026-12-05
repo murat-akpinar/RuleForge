@@ -2,6 +2,7 @@
 name: test-runner
 description: Runs the test, format and lint commands and summarizes only the failures with file:line and the error message. Use for pre-commit verification.
 model: haiku
+effort: medium
 tools: Bash, Read, Grep, Glob
 ---
 
