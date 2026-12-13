@@ -1,7 +1,7 @@
 # Project Rules
 
 ## At session start
-1. Read in this order: `docs/PROJECT.md`, `docs/todo.md`, `docs/MAP.md`, `tmp/README.md` if present.
+1. The `session-context.sh` hook has already printed the current box and any uncommitted changes. Then read in this order: `docs/PROJECT.md`, `docs/todo.md`, `docs/MAP.md`, `tmp/README.md` if present.
 2. If `docs/PROJECT.md` is not filled in, setup has not been done: run the `project-setup` skill and do not write code.
 3. If it is filled in, continue from the first unchecked box in `docs/todo.md`.
 
@@ -37,13 +37,20 @@ Each container lives in its own directory with its own Dockerfile (`backend/`, `
 ## Code style
 - Write functionally: small, pure functions. Side effects (I/O, DB, HTTP) are gathered at the edges.
 - No duplication. Before writing something new, check the **Shared helpers** section of `docs/MAP.md`; if something already does the job, use it.
-- Comments only when **why** the code is the way it is isn't obvious.
-- Feature blocks are marked; the name is English and kebab-case, spelled exactly as in `docs/MAP.md`:
+- Few comments. Write one only when **why** the code is the way it is isn't obvious. No comments that restate the code, no section banners, no docstrings that repeat the signature.
+- Feature blocks are marked; the name is English and kebab-case, spelled exactly as in `docs/MAP.md`. For an important block (auth, payments, data deletion, a non-obvious algorithm), up to 3 lines under the START marker say why it exists and what must not break:
   ```
   // --- START FEATURE: user-login ---
+  // Refresh tokens rotate on every use; reuse revokes the family (security.md).
   // --- END FEATURE: user-login ---
   ```
+- `// TODO: <note>` is allowed where something must be revisited. Every TODO also goes into `docs/todo.md` → **Notes** in the same commit, so it isn't lost; when it's done, both are removed.
 - Detailed rules: `.claude/rules/security.md` (security, logging, browser, sessions, SonarQube), `.claude/rules/reliability.md` (timeouts, pagination, idempotency), `.claude/rules/database.md` (migrations, queries, backups), `.claude/rules/docker.md`.
+
+## Facts, not guesses
+- Don't describe what a file, function or config contains without having read it in this session; cite `file:line`.
+- Before using a library API, CLI flag or config key that this repo doesn't use yet, confirm it exists in the pinned version (lock file, then the package's docs or source via `Explore`). If it can't be confirmed, say so instead of guessing.
+- The summary keeps verified and assumed apart: **Verification** lists only commands run in this session with their result; anything not checked is named as an assumption.
 
 ## Dependencies
 - Ask before adding a new package. If a few lines of code do the same job, no package is added.

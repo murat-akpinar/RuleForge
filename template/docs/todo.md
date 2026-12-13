@@ -3,6 +3,7 @@
 Rules:
 - Every box is finished in one session and one commit. If it's big, split it.
 - Every box has at least one measurable acceptance criterion.
+- A box that builds on or is used by other boxes says so: `Uses:` names and signatures it relies on, `Produces:` the ones it creates. Each box starts in a fresh session, so this is how it learns its neighbours' names.
 - **The last box of every phase is the security and test closure.** It cannot be skipped; the next phase doesn't start until it passes.
 
 ## Phase 1: Infrastructure
@@ -22,11 +23,17 @@ Rules:
   - Acceptance: production frontend build has no source maps → `find <build dir> -name '*.map'` is empty (skip if there is no frontend)
   - Acceptance: the `.claude/rules/security.md` checklist was reviewed; findings were either fixed or written to a decision record
   - Acceptance: `.env.example` up to date, `docs/MAP.md` up to date
+  - Acceptance: every `TODO` in code is listed under **Notes** → `grep -rn "TODO" --exclude-dir=.git --exclude-dir=.claude --exclude-dir=tmp --exclude-dir=node_modules --exclude-dir=docs --exclude="*.md" .`
 
 ## Phase 2: <name>
 
 - [ ] <task>
+  - Uses: <e.g. `get_current_user() -> User` from Phase 1>
+  - Produces: <e.g. `POST /api/orders`, `create_order(user, items) -> Order`>
   - Acceptance: <measurable criterion>
 
 - [ ] Phase closure: security and tests
   - <Same as the Phase 1 closure box>
+
+## Notes
+TODOs left in code, one line each: `file:line` — note. Removed together with the TODO.

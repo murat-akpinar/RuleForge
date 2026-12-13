@@ -30,6 +30,7 @@ No application code is written at this stage. Even bringing the containers up is
 |---|---|
 | `CLAUDE.md` | Project rules loaded every session: language, workflow, agents, commit protocol, limits |
 | `.claude/settings.json` | Turns off Claude attribution, blocks or gates dangerous commands; Sonnet main model, Opus advisor |
+| `.claude/hooks/session-context.sh` | At session start and after `/clear` or `/compact`, tells Claude the current phase, box and uncommitted changes |
 | `.claude/hooks/check-commit.sh` | Blocks a `git commit` with Claude attribution or a non-Conventional title, before it runs |
 | `.claude/rules/docker.md` | Loaded only when Dockerfile / compose / nginx files are touched |
 | `.claude/rules/security.md` | Loaded only when source files are touched: OWASP, logging, the browser as hostile ground (F12), token and API key lifetimes, multi-instance sessions, SonarQube |
@@ -50,7 +51,9 @@ No application code is written at this stage. Even bringing the containers up is
 - **Phase closure:** the last box of every phase is the security and test closure. Coverage, dependency scan, image scan and secret-leak check must pass before the next phase.
 - **Docker:** only nginx publishes a port to the host; all traffic goes through it. Pinned image versions, multi-stage builds, non-root users, a healthcheck on every service.
 - **Identity:** commits go out under your git identity only. No `Co-Authored-By`, `Generated with Claude` or `Claude-Session` lines. The `check-commit.sh` hook enforces this on every commit, not only when the model remembers the rule.
-- **Code:** functional and without duplication. Comments only when the "why" isn't obvious. Feature blocks are marked with `--- START FEATURE: <name> ---`, and `MAP.md` refers to these names.
+- **Code:** functional and without duplication. Feature blocks are marked with `--- START FEATURE: <name> ---`, and `MAP.md` refers to these names. Few comments, only when the "why" isn't obvious; important feature blocks get up to 3 lines under the marker. A `TODO` may stay in code but is also listed under `docs/todo.md` → Notes.
+- **Facts, not guesses:** an API, flag or config key new to the repo is checked against the pinned version first; the summary keeps verified and assumed apart.
+- **Planning:** each core flow in `PROJECT.md` says what "works" looks like; boxes carry `Uses:` / `Produces:` so a fresh session knows its neighbours' names.
 
 ## Model allocation
 

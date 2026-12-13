@@ -6,8 +6,9 @@
 <What we are building, what problem it solves, who will use it.>
 
 ## v1 scope
-- <Core flow 1>
-- <Core flow 2>
+Each flow says what you can observe when it works; acceptance criteria in `docs/todo.md` are derived from it.
+- <Core flow 1> — works when: <observable result, e.g. after login the user lands on the dashboard>
+- <Core flow 2> — works when: <observable result>
 
 ## Out of v1 (deliberately not done)
 - <Deferred item, with reason>

@@ -9,7 +9,8 @@ tools: Read, Grep, Glob
 Read `docs/PROJECT.md`, `docs/decisions/`, `docs/MAP.md` and the code the work touches before planning.
 
 Return a plan, not code:
-- Steps in order; each step names the files it touches and has a measurable acceptance criterion.
+- Steps in order; each step names the files it touches and has a measurable acceptance criterion, derived from the flow's "works when" in `docs/PROJECT.md`.
+- `Uses:` / `Produces:` with exact names and signatures wherever a step depends on or feeds another step.
 - Reuse what `docs/MAP.md` → **Shared helpers** already offers; say which.
 - If a step needs an infrastructure decision that isn't in `docs/decisions/`, say so explicitly instead of deciding it.
 - Stay inside `docs/PROJECT.md` scope. Out-of-scope ideas go in a separate "suggested" list.

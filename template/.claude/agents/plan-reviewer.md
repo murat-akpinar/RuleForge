@@ -15,6 +15,8 @@ Checklist:
 - Is the last box of every phase the security and test closure?
 - Does it rewrite something that already exists under `docs/MAP.md` → **Shared helpers**?
 - Ordering errors: does a step come before something it depends on?
+- Do `Uses:` and `Produces:` match across steps (same names, same signatures)?
+- Lines that decide nothing: "handle edge cases", "add proper validation", "TBD", an acceptance criterion that is not a command or an observable result. Each is a finding.
 
 Output: first line PASS or FIX. For FIX, one line per finding: which step, what the problem is, what to do.
 Don't invent findings. If there is no problem, say PASS.

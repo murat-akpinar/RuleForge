@@ -30,6 +30,7 @@ Uygulama kodu bu aşamada yazılmaz. Container'ları ayağa kaldırmak bile `doc
 |---|---|
 | `CLAUDE.md` | Her oturumda yüklenen proje kuralları: dil, iş akışı, ajanlar, commit protokolü, sınırlar |
 | `.claude/settings.json` | Claude imzasını kapatır, tehlikeli komutları engeller veya onaya bağlar; Sonnet ana model, Opus danışman |
+| `.claude/hooks/session-context.sh` | Oturum başında ve `/clear` ya da `/compact` sonrası Claude'a güncel fazı, kutucuğu ve commit edilmemiş değişiklikleri söyler |
 | `.claude/hooks/check-commit.sh` | Claude imzası taşıyan ya da başlığı Conventional Commits olmayan `git commit`'i çalışmadan engeller |
 | `.claude/rules/docker.md` | Yalnızca Dockerfile / compose / nginx dosyalarına dokunulurken yüklenir |
 | `.claude/rules/security.md` | Yalnızca kaynak dosyalara dokunulurken yüklenir: OWASP, loglama, tarayıcıya güvenmeme (F12), token ve API key süreleri, çok sunuculu session, SonarQube |
@@ -50,7 +51,9 @@ Uygulama kodu bu aşamada yazılmaz. Container'ları ayağa kaldırmak bile `doc
 - **Faz kapanışı:** her fazın son kutucuğu güvenlik ve test kapanışıdır. Kapsam, bağımlılık taraması, imaj taraması, sır sızıntısı kontrolü geçmeden sonraki faza geçilmez.
 - **Docker:** host'a yalnızca nginx port açar, tüm trafik oradan geçer. Sabit imaj sürümü, multi-stage build, root olmayan kullanıcı, her serviste healthcheck.
 - **Kimlik:** commit'ler yalnızca senin git kimliğinle atılır. `Co-Authored-By`, `Generated with Claude` ve `Claude-Session` satırları çıkmaz. `check-commit.sh` hook'u bunu her commit'te zorlar; modelin kuralı hatırlamasına bırakılmaz.
-- **Kod:** fonksiyonel ve tekrarsız. Yorum yalnızca "neden" açık değilse. Feature blokları `--- START FEATURE: <ad> ---` ile işaretlenir, `MAP.md` bu adlara referans verir.
+- **Kod:** fonksiyonel ve tekrarsız. Feature blokları `--- START FEATURE: <ad> ---` ile işaretlenir, `MAP.md` bu adlara referans verir. Az yorum, yalnızca "neden" açık değilse; önemli feature bloklarına işaretin altında en fazla 3 satır. `TODO` kodda kalabilir ama `docs/todo.md` → Notes'a da yazılır.
+- **Tahmin değil, gerçek:** repoda yeni kullanılan API, flag veya config anahtarı önce sabitlenmiş sürümde doğrulanır; özet doğrulananla varsayılanı ayırır.
+- **Planlama:** `PROJECT.md`'deki her ana akış "çalıştı"nın neye benzediğini söyler; kutucuklar `Uses:` / `Produces:` taşır, böylece temiz oturum komşu kutucukların adlarını bilir.
 
 ## Model dağılımı
 

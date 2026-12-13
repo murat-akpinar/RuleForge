@@ -19,6 +19,7 @@ Ask the user one at a time and collect the answers:
 - Which language for `docs/`, commit descriptions and status summaries? (Default: English.) Write the answer into the **Language** section of `CLAUDE.md`, replacing the placeholder, translate the labels of the summary format in the **Workflow** section into it, and use that language from here on.
 - What are we building, who will use it, what is the core flow?
 - What is in v1 scope? More importantly: what is deliberately **not** in v1?
+- For each core flow: what will we observe when it works? ("After login the user lands on the dashboard.") Keep asking until every flow has one; this is where acceptance criteria come from.
 - Is there source material? If so, ask them to put it in `tmp/` and fill in `tmp/README.md` themselves. `tmp/` is read-only: you read files there but never change them.
 
 Write the answers to `docs/PROJECT.md` and get it approved.
@@ -48,7 +49,8 @@ Verify: `docker compose config --quiet` must return without errors. Don't use th
 
 ## 4. todo.md
 Have the `architect` agent draft the phases from `docs/PROJECT.md` and `docs/decisions/`, then send the draft to the `plan-reviewer` agent. If it returns FIX, send the findings back to `architect`; at most 2 rounds. The draft must satisfy:
-- Every box fits in one session and one commit, and has a measurable acceptance criterion.
+- Every box fits in one session and one commit, and has a measurable acceptance criterion derived from the flow's "works when" in `docs/PROJECT.md`.
+- A box that depends on or feeds other boxes has `Uses:` and `Produces:` lines with exact names and signatures.
 - The first box of Phase 1 is always: all services come up behind nginx and `/api/health` returns 200.
 - **The last box of every phase is the security and test closure.** Copy the closure template in `docs/todo.md` and fill in the commands for this project's stack. This box cannot be skipped; the next phase doesn't start until the closure passes.
 
