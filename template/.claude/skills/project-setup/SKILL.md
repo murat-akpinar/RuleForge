@@ -12,6 +12,8 @@ Order: discovery → decisions → skeleton → todo → first commit. Get the u
 ## 0. Pre-check
 - If the directory holds files other than the template, stop and ask: is this an empty project?
 - Check that `git config user.name` and `git config user.email` are set. If not, stop and ask; never invent an identity.
+- Check the tools: `git cliff --version` and `docker compose version`. If one fails, stop and give the install command (git-cliff: `winget install orhun.git-cliff` on Windows, `brew install git-cliff` on macOS, `cargo install git-cliff` elsewhere; Docker Desktop or Docker Engine with the compose plugin). On Windows a new terminal is needed afterwards for PATH.
+- Run git, docker and curl commands with the Bash tool (Git Bash on Windows); the commands in this template are bash.
 - If this folder has no `.git` of its own, `git init -b main`. Don't rely on `git rev-parse`: it also succeeds inside a parent folder's repo. If a repo exists and the branch is `master`, `git branch -M main`.
 - Setup may be resumed after `/clear` or `/compact`: check which steps' outputs already exist (`docs/PROJECT.md` filled, `docs/decisions/`, `compose.yaml`, `docs/todo.md`, a commit) and continue at the first missing one.
 
@@ -26,7 +28,7 @@ Ask the user one at a time and collect the answers:
 Write the answers to `docs/PROJECT.md` and get it approved.
 
 ## 2. Decisions
-Propose decisions one at a time, with reasoning, and get approval. Each approved decision is written to `docs/decisions/NNN-topic.md` (template: `docs/decisions/0000-template.md`).
+Propose decisions one at a time, with reasoning, and get approval. Each approved decision is written to `docs/decisions/NNN-topic.md` (template: `docs/decisions/000-template.md`).
 
 Order:
 1. **Components.** nginx always exists and is the single entry point. `backend`, `frontend`, `db`, `worker`, `cache` are added only if this project needs them. No component without a reason.
@@ -35,7 +37,7 @@ Order:
 4. **Data.** Database, schema approach, migration tool, which personal fields are stored and for how long. Skip this decision if there is no db component.
 5. **Dev loop.** Which directory is bind-mounted in `compose.override.yaml`, how hot reload works, what the test and lint commands are.
 
-Write the test, format and lint commands into the **Commands** section of `CLAUDE.md`; no `<filled in during setup>` placeholders may remain there.
+Write the test, format and lint commands into the **Commands** section of `CLAUDE.md`; no `<filled in during setup>` placeholders may remain there. Fill in the **Components** table and the **Decisions** list in `docs/PROJECT.md`.
 
 ## 3. Skeleton
 Generate according to the decisions, without application code:
@@ -53,13 +55,14 @@ Have the `architect` agent draft the phases from `docs/PROJECT.md` and `docs/dec
 - Every box fits in one session and one commit, and has a measurable acceptance criterion derived from the flow's "works when" in `docs/PROJECT.md`.
 - A box that depends on or feeds other boxes has `Uses:` and `Produces:` lines with exact names and signatures.
 - The first box of Phase 1 is always: all services come up behind nginx and `/api/health` returns 200.
+- If there is a db component: a destructive migration is its own box, and a backups box (schedule, retention, tested restore) comes before the first production deploy (`.claude/rules/database.md`).
 - **The last box of every phase is the security and test closure.** Copy the closure template in `docs/todo.md` and fill in the commands for this project's stack. This box cannot be skipped; the next phase doesn't start until the closure passes.
 
 Show the reviewed draft to the user, take their corrections, then write it.
 
 ## 5. First commit
 - Fill in `docs/MAP.md` according to the created directories.
-- Ask for the remote (address, and whether the repo is private). If none is given, push is skipped; tell the user.
+- Ask for the remote address. If none is given, push is skipped; tell the user. If `gh` is installed and the user wants a new repo, `gh repo create <name> --private --source . --remote origin` creates and links it; otherwise `git remote add origin <url>`.
 - Commit. git-cliff doesn't work in an empty repo (`reference 'refs/heads/main' not found`), so the first commit reverses the order: commit first, then changelog, then amend. For later boxes the normal order in `CLAUDE.md` applies.
   ```
   git add -A
@@ -68,7 +71,7 @@ Show the reviewed draft to the user, take their corrections, then write it.
   git add CHANGELOG.md
   git commit --amend --no-edit
   ```
-- Identity check: `git log -1 --format='%an <%ae>%n%B'` must show the user's identity and `grep -i claude` must come back empty. If there is any Claude trace, fix the commit with `git commit --amend` and warn the user.
-- If there is a remote, `git push -u origin <branch>`.
+- Identity check: `git log -1 --format='%an <%ae>'` must show the user's identity. (Claude attribution lines are blocked by the `check-commit.sh` hook.)
+- If there is a remote, `git push -u origin main`.
 
 Then stop and say: decisions and skeleton are ready, you can `/clear` and start with the first box.

@@ -5,17 +5,18 @@ Rules:
 - Every box has at least one measurable acceptance criterion.
 - A box that builds on or is used by other boxes says so: `Uses:` names and signatures it relies on, `Produces:` the ones it creates. Each box starts in a fresh session, so this is how it learns its neighbours' names.
 - **The last box of every phase is the security and test closure.** It cannot be skipped; the next phase doesn't start until it passes.
+- Acceptance commands are bash; run them with the Bash tool (Git Bash on Windows).
 
 ## Phase 1: Infrastructure
 
 - [ ] All services come up behind nginx
   - Acceptance: after `docker compose up -d` every service is `healthy`
-  - Acceptance: `curl -s -o /dev/null -w "%{http_code}" localhost/api/health` → `200`
+  - Acceptance: `curl -s -o /dev/null -w "%{http_code}" "localhost:$(docker compose port nginx 8080 | cut -d: -f2)/api/health"` → `200`
   - Acceptance: no service other than nginx has `ports:`
 
 - [ ] Phase closure: security and tests
   - Acceptance: tests pass → `<test command>`
-  - Acceptance: line coverage on new code ≥ 80% → `<coverage command>`
+  - Acceptance: line coverage ≥ 80% (on changed lines if the stack has a diff-coverage tool, otherwise total) → `<coverage command>`
   - Acceptance: format and lint clean → `<lint command>`
   - Acceptance: dependency scan clean → `<npm audit --audit-level=high | pip-audit | govulncheck>`
   - Acceptance: image scan clean → `docker scout cves --only-severity critical,high <image>` or `trivy image --severity CRITICAL,HIGH <image>`

@@ -15,6 +15,7 @@ Checklist:
 - Does it contradict a decision in `docs/decisions/`? Does it need a new infrastructure decision without saying so?
 - Does every box fit in one session and one commit? Does each have a measurable acceptance criterion?
 - Is the last box of every phase the security and test closure?
+- With a db component: is every destructive migration its own box, and is there a backups box (schedule, retention, tested restore) before the first production deploy?
 - Does it rewrite something that already exists under `docs/MAP.md` → **Shared helpers**?
 - Ordering errors: does a step come before something it depends on?
 - Do `Uses:` and `Produces:` match across steps (same names, same signatures)?

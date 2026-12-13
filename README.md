@@ -117,9 +117,9 @@ Watch for overlap: superpowers brings its own planning and execution flow, which
 - [git-cliff](https://git-cliff.org)
 - `bash` for the hook (on Windows, Git Bash, which comes with Git for Windows)
 
-## Validation
+## Validation of the earlier version
 
-_The test below was run on 2026-09-12 with the earlier Turkish, subagent-free version of the template._
+_Run on 2026-09-12 with the earlier Turkish, subagent-free, hook-free version of the template. The file count and some flows have changed since; the Docker and nginx results still describe the same rules._
 
 The template was copied into an empty directory and run end to end: backend (FastAPI) + db (PostgreSQL) + nginx, with the structure produced by the setup flow.
 
@@ -138,7 +138,7 @@ _Test environment: Docker 29.7.2 · Compose v5.5.1 · git-cliff 2.14.1 · Claude
 | Dev override: bind mount + hot reload | code changed, response updated without restart |
 | `-f compose.yaml` (production-like) | override not loaded |
 | Box flow: CHANGELOG + commit | single commit, correct identity, no Claude trace |
-| `cliff.toml` output | generated with grouped sections, `--bumped-version` → `0.1.0` |
+| `cliff.toml` output | generated with grouped sections, `--bumped-version` → `0.1.0` (now `v0.1.0`) |
 
 Two bugs found and fixed during testing:
 

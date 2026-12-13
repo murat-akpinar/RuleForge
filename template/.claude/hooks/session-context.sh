@@ -14,7 +14,12 @@ fi
 
 box_line=$(grep -n -m1 '^- \[ \]' docs/todo.md | cut -d: -f1)
 if [ -z "$box_line" ]; then
-  echo "Every box in docs/todo.md is checked. Ask what comes next."
+  echo "Every box in docs/todo.md is checked. If a later phase is wanted, have architect -> plan-reviewer plan it; otherwise ask what comes next."
+  exit 0
+fi
+
+if sed -n "${box_line}p" docs/todo.md | grep -q '^- \[ \] <'; then
+  echo "The next box in docs/todo.md is still a placeholder: this phase is not planned yet. Have architect -> plan-reviewer plan it before writing code."
   exit 0
 fi
 

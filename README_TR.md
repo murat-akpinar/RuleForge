@@ -58,7 +58,7 @@ Uygulama kodu bu aşamada yazılmaz. Container'ları ayağa kaldırmak bile `doc
 ## Çalışma düzeni
 
 - **Kutucuk döngüsü:** tek kutucuk → doğrula (build, kabul kriteri, test, lint) → `[x]` → `MAP.md` güncelle → CHANGELOG ile tek commit → push → durum özeti → `/clear`.
-- **Faz kapanışı:** her fazın son kutucuğu güvenlik ve test kapanışıdır. Kapsam, bağımlılık taraması, imaj taraması, sır sızıntısı kontrolü geçmeden sonraki faza geçilmez.
+- **Faz kapanışı:** her fazın son kutucuğu güvenlik ve test kapanışıdır. Test kapsaması (coverage), bağımlılık taraması, imaj taraması, sır sızıntısı kontrolü geçmeden sonraki faza geçilmez.
 - **Docker:** host'a yalnızca nginx port açar, tüm trafik oradan geçer. Sabit imaj sürümü, multi-stage build, root olmayan kullanıcı, her serviste healthcheck.
 - **Kimlik:** commit'ler yalnızca senin git kimliğinle atılır. `Co-Authored-By`, `Generated with Claude` ve `Claude-Session` satırları çıkmaz. `check-commit.sh` hook'u bunu her commit'te zorlar; modelin kuralı hatırlamasına bırakılmaz.
 - **Kod:** fonksiyonel ve tekrarsız. Feature blokları `--- START FEATURE: <ad> ---` ile işaretlenir, `MAP.md` bu adlara referans verir. Az yorum, yalnızca "neden" açık değilse; önemli feature bloklarına işaretin altında en fazla 3 satır. `TODO` kodda kalabilir; faz kapanışı hepsini listeler, her biri ya biter ya kutucuğa dönüşür.
@@ -117,9 +117,9 @@ Bilinmesi gerekenler:
 - [git-cliff](https://git-cliff.org)
 - Hook için `bash` (Windows'ta Git for Windows ile gelen Git Bash)
 
-## Doğrulama
+## Önceki sürümün doğrulaması
 
-_Aşağıdaki test 2026-09-12'de, şablonun Türkçe ve alt ajansız sürümüyle yapıldı._
+_2026-09-12'de, şablonun Türkçe, alt ajansız ve hook'suz önceki sürümüyle yapıldı. Dosya sayısı ve bazı akışlar o zamandan beri değişti; Docker ve nginx sonuçları aynı kuralları anlatmaya devam ediyor._
 
 Şablon boş bir dizine kopyalanıp uçtan uca çalıştırıldı: backend (FastAPI) + db (PostgreSQL) + nginx, kurulum akışının ürettiği yapıyla.
 
@@ -138,7 +138,7 @@ _Test ortamı: Docker 29.7.2 · Compose v5.5.1 · git-cliff 2.14.1 · Claude Cod
 | Dev override: bind mount + hot reload | kod değişti, yanıt yeniden başlatmadan güncellendi |
 | `-f compose.yaml` (prod benzeri) | override yüklenmedi |
 | Kutucuk akışı: CHANGELOG + commit | tek commit, doğru kimlik, Claude izi yok |
-| `cliff.toml` çıktısı | Türkçe gruplarla üretildi, `--bumped-version` → `0.1.0` |
+| `cliff.toml` çıktısı | gruplu bölümlerle üretildi, `--bumped-version` → `0.1.0` (artık `v0.1.0`) |
 
 Test sırasında bulunup düzeltilen iki hata:
 

@@ -1,6 +1,6 @@
 # Project
 
-> If this file is empty, setup has not been done. The `project-setup` skill fills it in.
+> While the placeholders below are still here, setup has not been done. The `project-setup` skill fills it in.
 
 ## Goal
 <What we are building, what problem it solves, who will use it.>

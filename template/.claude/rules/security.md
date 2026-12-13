@@ -11,7 +11,7 @@ Source: OWASP Top 10 and the SonarQube "Sonar way" rule set. Followed while writ
 
 ## Secrets
 - Secrets, passwords, tokens, API keys and connection strings never go into code, tests, logs or sample data. Env variables only.
-- When a new env variable is added, it is added to `.env.example` too (name and short description only, no value).
+- When a new env variable is added, it is added to `.env.example` too, with a short description. No secret values there; a non-secret default (a port) is fine.
 - A secret has no default value in code (`getenv("JWT_SECRET", "dev")` is forbidden). A missing required variable stops startup with a clear error.
 
 ## Logging
@@ -51,7 +51,7 @@ Source: OWASP Top 10 and the SonarQube "Sonar way" rule set. Followed while writ
 
 ## Personal data
 - Collect only what a v1 flow needs. Each personal field has a reason and a retention period in a decision record.
-- A user's data can be exported and deleted on request (KVKK/GDPR). Deletion also reaches third-party copies; backups holding it expire within the stated retention period.
+- A user's data can be exported and deleted on request (GDPR or the local equivalent, e.g. KVKK). Deletion also reaches third-party copies; backups holding it expire within the stated retention period.
 
 ## Running on more than one instance
 - App processes are stateless: sessions, rate-limit and lockout counters, and revocation lists live in a shared store (db/redis), not in process memory. No sticky sessions.
