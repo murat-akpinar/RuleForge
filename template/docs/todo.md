@@ -19,7 +19,8 @@ Rules:
   - Acceptance: format and lint clean → `<lint command>`
   - Acceptance: dependency scan clean → `<npm audit --audit-level=high | pip-audit | govulncheck>`
   - Acceptance: image scan clean → `docker scout cves --only-severity critical,high <image>` or `trivy image --severity CRITICAL,HIGH <image>`
-  - Acceptance: no secret leaks → `git log -p <phase start>..HEAD | grep -nEi '(password|secret|token|api[_-]?key)[[:space:]]*[:=]'` is empty
+  - Acceptance: no secret leaks → empty output from (Phase 1 scans the whole history, later phases start at the last tag):
+    `r=$(git describe --tags --abbrev=0 2>/dev/null) && r="$r..HEAD"; git log -p $r -- . ':!.env.example' | grep -nEi "^\+.*(password|secret|token|api[_-]?key)[a-z_]*[[:space:]]*[:=][[:space:]]*[\"']?[^\$\"'[:space:]<{][^[:space:]]{5,}" | grep -vE 'environ|getenv|process\.env'`
   - Acceptance: production frontend build has no source maps → `find <build dir> -name '*.map'` is empty (skip if there is no frontend)
   - Acceptance: the `.claude/rules/security.md` checklist was reviewed; findings were either fixed or written to a decision record
   - Acceptance: `.env.example` up to date, `docs/MAP.md` up to date

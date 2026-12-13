@@ -12,7 +12,8 @@ Order: discovery → decisions → skeleton → todo → first commit. Get the u
 ## 0. Pre-check
 - If the directory holds files other than the template, stop and ask: is this an empty project?
 - Check that `git config user.name` and `git config user.email` are set. If not, stop and ask; never invent an identity.
-- If `git rev-parse --git-dir` fails, `git init -b main`. If a repo exists and the branch is `master`, `git branch -M main`.
+- If this folder has no `.git` of its own, `git init -b main`. Don't rely on `git rev-parse`: it also succeeds inside a parent folder's repo. If a repo exists and the branch is `master`, `git branch -M main`.
+- Setup may be resumed after `/clear` or `/compact`: check which steps' outputs already exist (`docs/PROJECT.md` filled, `docs/decisions/`, `compose.yaml`, `docs/todo.md`, a commit) and continue at the first missing one.
 
 ## 1. Discovery
 Ask the user one at a time and collect the answers:

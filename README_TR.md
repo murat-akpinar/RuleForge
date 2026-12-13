@@ -12,8 +12,18 @@ Boş bir dizine kopyalanıp Claude Code ile projeye başlamak için hazırlanmı
 
 ```bash
 git clone https://github.com/murat-akpinar/RuleForge.git
+mkdir -p ~/yeni-projem
 cp -r RuleForge/template/. ~/yeni-projem/
 cd ~/yeni-projem && claude
+```
+
+Windows PowerShell (oradaki `cp` aslında `Copy-Item`'dır ve klasörü iç içe kopyalar; PowerShell 5.1'de `&&` yoktur):
+
+```powershell
+git clone https://github.com/murat-akpinar/RuleForge.git
+New-Item -ItemType Directory -Force $HOME\yeni-projem | Out-Null
+Copy-Item -Recurse -Force RuleForge\template\* $HOME\yeni-projem\
+cd $HOME\yeni-projem; claude
 ```
 
 `docs/PROJECT.md` boş olduğu için Claude `project-setup` skill'ini çalıştırır. Kurulumun ilk sorusu dokümanların ve commit açıklamalarının dilidir (varsayılan İngilizce); şablonun kendisi İngilizcedir.

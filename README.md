@@ -12,8 +12,18 @@ A template you copy into an empty directory to start a project with Claude Code.
 
 ```bash
 git clone https://github.com/murat-akpinar/RuleForge.git
+mkdir -p ~/my-new-project
 cp -r RuleForge/template/. ~/my-new-project/
 cd ~/my-new-project && claude
+```
+
+Windows PowerShell (`cp` there is `Copy-Item`, which nests the folder, and PowerShell 5.1 has no `&&`):
+
+```powershell
+git clone https://github.com/murat-akpinar/RuleForge.git
+New-Item -ItemType Directory -Force $HOME\my-new-project | Out-Null
+Copy-Item -Recurse -Force RuleForge\template\* $HOME\my-new-project\
+cd $HOME\my-new-project; claude
 ```
 
 Because `docs/PROJECT.md` is empty, Claude runs the `project-setup` skill. Its first question is the language for docs and commit descriptions (default English); the template itself is in English.

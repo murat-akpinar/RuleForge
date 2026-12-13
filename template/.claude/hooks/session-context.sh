@@ -6,8 +6,9 @@
 cd "${CLAUDE_PROJECT_DIR:-.}" || exit 0
 [ -f docs/todo.md ] || exit 0
 
-if grep -q '<What we are building' docs/PROJECT.md 2>/dev/null; then
-  echo "Setup not done: docs/PROJECT.md is not filled in. Run the project-setup skill; write no code."
+# Setup is finished only with the first commit; PROJECT.md is filled in at step 1 already.
+if grep -q '<What we are building' docs/PROJECT.md 2>/dev/null || ! git rev-parse -q --verify HEAD >/dev/null 2>&1; then
+  echo "Setup not finished (docs/PROJECT.md empty or no commit yet). Run the project-setup skill and continue at its first step whose output is missing; write no code."
   exit 0
 fi
 

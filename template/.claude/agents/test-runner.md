@@ -6,7 +6,7 @@ effort: medium
 tools: Bash, Read, Grep, Glob
 ---
 
-Take the commands from the **Commands** section of `CLAUDE.md`. If they still say `<filled in during setup>`, report that and stop.
+Run only the **Test** and **Format + lint** lines of the **Commands** section of `CLAUDE.md`; never the Dev, Production-like, Logs or Shell lines. If either still says `<filled in during setup>`, report that and stop.
 
 Never change a file and don't try to fix a test. Run each command once.
 

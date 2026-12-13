@@ -2,8 +2,8 @@
 
 ## At session start
 1. The `session-context.sh` hook has already printed the current box and any uncommitted changes. Then read in this order: `docs/PROJECT.md`, `docs/todo.md`, `docs/MAP.md`, `tmp/README.md` if present.
-2. If `docs/PROJECT.md` is not filled in, setup has not been done: run the `project-setup` skill and do not write code.
-3. If it is filled in, continue from the first unchecked box in `docs/todo.md`.
+2. If `docs/PROJECT.md` is not filled in or the repo has no commit yet, setup is not finished: run the `project-setup` skill, continue at its first step whose output is missing, and do not write code.
+3. Otherwise continue from the first unchecked box in `docs/todo.md`.
 
 ## Language
 - Code, identifiers and feature marker names are in English.
@@ -64,13 +64,13 @@ Defined in `.claude/agents/`. Delegate to them instead of doing the work in the 
 - `Explore`: searching code and documents (replaces the built-in Explore so searches run on Haiku).
 - `architect` → `plan-reviewer`: only for the todo.md draft in setup, the boxes of a new phase, or splitting a box that turned out too big for one commit. A normal box is already planned in `docs/todo.md`; don't re-plan it. If plan-reviewer returns FIX, send the findings back to architect; at most 2 rounds, then ask me.
 - `test-runner`: before every commit. The result is the exit codes it reports: any non-zero means no commit.
-- `security-reviewer`: after changing authentication, authorization, payment, session, secret-handling, personal-data or data-deletion code, before the commit. Pass it the changed files (`git diff --name-only HEAD`).
+- `security-reviewer`: after changing authentication, authorization, payment, session, secret-handling, personal-data or data-deletion code, before the commit. Pass it the changed and new files (`git status --porcelain`).
 
 ## Workflow (for every box)
 1. Take one box and do only that. If you notice an out-of-scope need, don't do it; list it as "suggested" in the summary.
 2. Verify: build works, acceptance criteria met, `test-runner` reports exit 0 for tests, format and lint. If any one fails, no commit. Never weaken, skip or delete a test to make it pass; if the test itself is wrong, say why and ask me.
 3. Mark the box `[x]`, update `docs/MAP.md`. Check:
-   `grep -rn "FEATURE:" --exclude-dir=.git --exclude-dir=tmp --exclude-dir=node_modules .`
+   `grep -rn "START FEATURE:" --exclude-dir=.git --exclude-dir=.claude --exclude-dir=tmp --exclude-dir=node_modules --exclude-dir=docs --exclude=CLAUDE.md --exclude=CHANGELOG.md .`
    every name in the output must appear in MAP.
 4. Commit and push:
    ```
@@ -96,10 +96,12 @@ Defined in `.claude/agents/`. Delegate to them instead of doing the work in the 
 ## End of phase
 The last box of every phase is the security and test closure; it cannot be skipped, and the next phase does not start before it passes. After the closure passes, ask about a tag. If I approve:
 ```
+v="$(git cliff --bumped-version)"
 git cliff --bump -o CHANGELOG.md
-git add CHANGELOG.md && git commit -m "chore: release $(git cliff --bumped-version)"
-git tag "$(git cliff --bumped-version)"
-git push --follow-tags   # commit and tag go together
+git add CHANGELOG.md
+git commit -m "chore: release $v"
+git tag -a "$v" -m "$v"   # annotated: --follow-tags pushes only annotated tags
+git push --follow-tags
 ```
 The version number is computed with `git cliff --bumped-version`, never made up.
 
@@ -109,5 +111,5 @@ If you can't solve the same problem in 2 attempts, stop. Write what you tried an
 ## Limits
 - `tmp/` is read-only. It has no backup in git: no deleting, moving or overwriting. Reading is fine.
 - `.env` is not read. Variable names are in `.env.example`. `docker compose config` resolves and prints env values; use `docker compose config --quiet` for validation.
-- Do not run without my approval: `docker compose down -v`, `git clean`, `rm -rf`.
+- Do not run without my approval: `docker compose down -v`, `git clean`, recursive deletes (`rm -r`, `Remove-Item -Recurse`).
 - Never, under any circumstances: `git push --force`, `git reset --hard`.

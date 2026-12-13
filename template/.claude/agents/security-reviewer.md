@@ -1,6 +1,6 @@
 ---
 name: security-reviewer
-description: Reviews changed authentication, authorization, payment, session, secret-handling, personal-data or data-deletion code against .claude/rules/security.md. Use proactively after such code changes, before the commit; pass it the list of changed files.
+description: Reviews changed authentication, authorization, payment, session, secret-handling, personal-data or data-deletion code against .claude/rules/security.md. Use proactively after such code changes, before the commit; pass it the changed and new files.
 model: opus
 effort: high
 tools: Read, Grep, Glob

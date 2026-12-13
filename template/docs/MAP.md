@@ -8,7 +8,7 @@ Bookmarks. Updated in the same commit whenever a file is added, moved or deleted
 
 ## Feature index
 Counterparts of the `--- START FEATURE: <name> ---` markers in the code. To search:
-`grep -rn "FEATURE: <name>" --exclude-dir=.git --exclude-dir=tmp .`
+`grep -rn "FEATURE: <name>" --exclude-dir=.git --exclude-dir=.claude --exclude-dir=tmp --exclude-dir=node_modules --exclude-dir=docs --exclude=CLAUDE.md .`
 
 | Feature | Where |
 |---|---|

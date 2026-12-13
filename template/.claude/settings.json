@@ -42,13 +42,24 @@
       "Edit(./.env)",
       "Write(./.env)",
       "Edit(./tmp/**)",
-      "Write(./tmp/**)"
+      "Write(./tmp/**)",
+      "PowerShell(git push --force*)",
+      "PowerShell(git push * --force*)",
+      "PowerShell(git push *-f)",
+      "PowerShell(git push *-f *)",
+      "PowerShell(git reset --hard*)"
     ],
     "ask": [
       "Bash(docker compose down -v*)",
       "Bash(docker compose * down -v*)",
       "Bash(git clean*)",
-      "Bash(rm -rf*)"
+      "Bash(rm -r*)",
+      "Bash(rm -fr*)",
+      "PowerShell(docker compose down -v*)",
+      "PowerShell(docker compose * down -v*)",
+      "PowerShell(git clean*)",
+      "PowerShell(Remove-Item *-Recurse*)",
+      "PowerShell(rm *-r*)"
     ]
   }
 }
