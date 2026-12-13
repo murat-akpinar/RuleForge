@@ -57,11 +57,11 @@ Defined in `.claude/agents/`. Delegate to them instead of doing the work in the 
 - `Explore`: searching code and documents (replaces the built-in Explore so searches run on Haiku).
 - `architect` → `plan-reviewer`: only for the todo.md draft in setup, the boxes of a new phase, or splitting a box that turned out too big for one commit. A normal box is already planned in `docs/todo.md`; don't re-plan it. If plan-reviewer returns FIX, send the findings back to architect; at most 2 rounds, then ask me.
 - `test-runner`: before every commit. The result is the exit codes it reports: any non-zero means no commit.
-- `security-reviewer`: after changing authentication, authorization, payment, session or secret-handling code, before the commit. Pass it the changed files (`git diff --name-only HEAD`).
+- `security-reviewer`: after changing authentication, authorization, payment, session, secret-handling, personal-data or data-deletion code, before the commit. Pass it the changed files (`git diff --name-only HEAD`).
 
 ## Workflow (for every box)
 1. Take one box and do only that. If you notice an out-of-scope need, don't do it; list it as "suggested" in the summary.
-2. Verify: build works, acceptance criteria met, `test-runner` reports exit 0 for tests, format and lint. If any one fails, no commit.
+2. Verify: build works, acceptance criteria met, `test-runner` reports exit 0 for tests, format and lint. If any one fails, no commit. Never weaken, skip or delete a test to make it pass; if the test itself is wrong, say why and ask me.
 3. Mark the box `[x]`, update `docs/MAP.md`. Check:
    `grep -rn "FEATURE:" --exclude-dir=.git --exclude-dir=tmp --exclude-dir=node_modules .`
    every name in the output must appear in MAP.

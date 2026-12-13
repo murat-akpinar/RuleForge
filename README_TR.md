@@ -62,7 +62,7 @@ Mutfak mantığı: baş şefi havuç doğramaya göndermezsin. Pahalı model kı
 | `architect` | Fable / high | todo.md taslağını ve faz planlarını yazar; salt okunur | Kurulumun 4. adımı, yeni faz veya tek commit'e sığmayan kutucuk. Her kutucukta değil: plan zaten todo.md |
 | `plan-reviewer` | Opus / high | Planı kapsam, kararlar, kutucuk boyutu ve faz kapanışına göre denetler | architect her plan ürettiğinde; en fazla 2 tur |
 | `test-runner` | Haiku / medium | Test, format ve lint çalıştırır; her komutun çıkış kodunu ve yalnızca hataları bildirir | Her commit öncesi; sıfır olmayan çıkış kodu commit'i durdurur |
-| `security-reviewer` | Opus / high | Giriş, yetki, ödeme, oturum ve sır kodunu `security.md`'ye göre inceler; dosya değiştiremez (Bash yok) | Bu kodlar değiştiğinde, commit öncesi |
+| `security-reviewer` | Opus / high | Giriş, yetki, ödeme, oturum, sır, kişisel veri ve silme kodunu `security.md`'ye göre inceler; dosya değiştiremez (Bash yok) | Bu kodlar değiştiğinde, commit öncesi |
 
 Kod yazmak bilerek ana oturumda kalır: alt ajan konuşmanın bağlamı olmadan başlar, alana göre (ön yüz, ödeme) bölmek bağlamı parçalar. Ödeme ve giriş kodu ucuz modele verilmez; tam tersine en sıkı incelemeyi alır.
 

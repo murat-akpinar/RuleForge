@@ -62,7 +62,7 @@ Kitchen logic: you don't send the head chef to chop carrots. The expensive model
 | `architect` | Fable / high | Writes the todo.md draft and phase plans; read-only | Setup step 4, a new phase, or a box too big for one commit. Not every box: todo.md is already the plan |
 | `plan-reviewer` | Opus / high | Checks a plan against scope, decisions, box size and phase closure | Every plan architect produces; at most 2 rounds |
 | `test-runner` | Haiku / medium | Runs tests, format and lint; reports each exit code and only the failures | Before every commit; any non-zero exit blocks it |
-| `security-reviewer` | Opus / high | Reviews auth, authorization, payment, session and secret code against `security.md`; cannot edit (no Bash) | When that code changes, before the commit |
+| `security-reviewer` | Opus / high | Reviews auth, authorization, payment, session, secret, personal-data and deletion code against `security.md`; cannot edit (no Bash) | When that code changes, before the commit |
 
 Writing code deliberately stays in the main session: a subagent starts without the conversation's context, and splitting by area (frontend, payments) fragments that context. Payment and login code is not handed to the cheap model; it gets the strictest review instead.
 
