@@ -73,7 +73,7 @@ Defined in `.claude/agents/`. Delegate to them instead of doing the work in the 
    git commit -m "feat: short description"
    git push
    ```
-5. Identity: my git identity only. No `Co-Authored-By`, `Generated with Claude` or `Claude-Session` lines. Verify once after the first commit: `git log -1 --format=%B | grep -i claude` must be empty.
+5. Identity: my git identity only. No `Co-Authored-By`, `Generated with Claude` or `Claude-Session` lines. The `.claude/hooks/check-commit.sh` hook blocks such commits and non-Conventional titles; if it blocks, fix the message, don't work around the hook.
 6. If push fails, don't try force; report the error.
 7. Summary in this format:
    ```
