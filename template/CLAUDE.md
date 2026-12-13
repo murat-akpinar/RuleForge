@@ -43,7 +43,7 @@ Each container lives in its own directory with its own Dockerfile (`backend/`, `
   // --- START FEATURE: user-login ---
   // --- END FEATURE: user-login ---
   ```
-- Detailed rules: `.claude/rules/security.md` (security + SonarQube), `.claude/rules/docker.md`.
+- Detailed rules: `.claude/rules/security.md` (security, logging, browser, sessions, SonarQube), `.claude/rules/reliability.md` (timeouts, pagination, idempotency), `.claude/rules/database.md` (migrations, queries, backups), `.claude/rules/docker.md`.
 
 ## Dependencies
 - Ask before adding a new package. If a few lines of code do the same job, no package is added.

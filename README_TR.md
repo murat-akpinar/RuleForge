@@ -32,7 +32,9 @@ Uygulama kodu bu aşamada yazılmaz. Container'ları ayağa kaldırmak bile `doc
 | `.claude/settings.json` | Claude imzasını kapatır, tehlikeli komutları engeller veya onaya bağlar; Sonnet ana model, Opus danışman |
 | `.claude/hooks/check-commit.sh` | Claude imzası taşıyan ya da başlığı Conventional Commits olmayan `git commit`'i çalışmadan engeller |
 | `.claude/rules/docker.md` | Yalnızca Dockerfile / compose / nginx dosyalarına dokunulurken yüklenir |
-| `.claude/rules/security.md` | Yalnızca kaynak dosyalara dokunulurken yüklenir: OWASP + SonarQube kuralları |
+| `.claude/rules/security.md` | Yalnızca kaynak dosyalara dokunulurken yüklenir: OWASP, loglama, tarayıcıya güvenmeme (F12), token ve API key süreleri, çok sunuculu session, SonarQube |
+| `.claude/rules/reliability.md` | Kaynak dosyalarla yüklenir: dış çağrılarda timeout, sayfalama sınırı, idempotency key |
+| `.claude/rules/database.md` | Migration, model ve SQL dosyalarıyla yüklenir: uygulanmış migration düzenlenmez, geriye uyumlu adımlar, N+1, yedek |
 | `.claude/skills/project-setup/` | Karar fazını yürüten kurulum akışı |
 | `.claude/agents/` | Model ve efor seviyesi tanımlı alt ajanlar (aşağıda) |
 | `docs/PROJECT.md` | Amaç, v1 kapsamı, bilerek kapsam dışı bırakılanlar |

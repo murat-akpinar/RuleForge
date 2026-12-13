@@ -32,7 +32,9 @@ No application code is written at this stage. Even bringing the containers up is
 | `.claude/settings.json` | Turns off Claude attribution, blocks or gates dangerous commands; Sonnet main model, Opus advisor |
 | `.claude/hooks/check-commit.sh` | Blocks a `git commit` with Claude attribution or a non-Conventional title, before it runs |
 | `.claude/rules/docker.md` | Loaded only when Dockerfile / compose / nginx files are touched |
-| `.claude/rules/security.md` | Loaded only when source files are touched: OWASP + SonarQube rules |
+| `.claude/rules/security.md` | Loaded only when source files are touched: OWASP, logging, the browser as hostile ground (F12), token and API key lifetimes, multi-instance sessions, SonarQube |
+| `.claude/rules/reliability.md` | Loaded with source files: timeouts on outbound calls, pagination limits, idempotency keys |
+| `.claude/rules/database.md` | Loaded with migration, model and SQL files: never edit an applied migration, backward-compatible steps, N+1, backups |
 | `.claude/skills/project-setup/` | The setup flow that runs the decision phase |
 | `.claude/agents/` | Subagents with their own model and effort level (below) |
 | `docs/PROJECT.md` | Goal, v1 scope, what is deliberately out of scope |

@@ -29,8 +29,8 @@ Propose decisions one at a time, with reasoning, and get approval. Each approved
 Order:
 1. **Components.** nginx always exists and is the single entry point. `backend`, `frontend`, `db`, `worker`, `cache` are added only if this project needs them. No component without a reason.
 2. **Stack.** Language, framework and version for each component. Prefer the simplest option the user knows that fits the project.
-3. **Architecture pattern.** Layers, module boundaries, API style, error format.
-4. **Data.** Database, schema approach, migration tool. Skip this decision if there is no db component.
+3. **Architecture pattern.** Layers, module boundaries, API style, error format. Ask whether it will run on more than one instance; either way, decide where sessions, rate-limit counters and uploaded files live (see `.claude/rules/security.md` → Running on more than one instance).
+4. **Data.** Database, schema approach, migration tool, which personal fields are stored and for how long. Skip this decision if there is no db component.
 5. **Dev loop.** Which directory is bind-mounted in `compose.override.yaml`, how hot reload works, what the test and lint commands are.
 
 Write the test, format and lint commands into the **Commands** section of `CLAUDE.md`; no `<filled in during setup>` placeholders may remain there.

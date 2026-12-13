@@ -19,6 +19,7 @@ Rules:
   - Acceptance: dependency scan clean → `<npm audit --audit-level=high | pip-audit | govulncheck>`
   - Acceptance: image scan clean → `docker scout cves --only-severity critical,high <image>` or `trivy image --severity CRITICAL,HIGH <image>`
   - Acceptance: no secret leaks → `git log -p <phase start>..HEAD | grep -nEi '(password|secret|token|api[_-]?key)[[:space:]]*[:=]'` is empty
+  - Acceptance: production frontend build has no source maps → `find <build dir> -name '*.map'` is empty (skip if there is no frontend)
   - Acceptance: the `.claude/rules/security.md` checklist was reviewed; findings were either fixed or written to a decision record
   - Acceptance: `.env.example` up to date, `docs/MAP.md` up to date
 

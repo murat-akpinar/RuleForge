@@ -35,7 +35,10 @@ paths:
 - `server_tokens off;`
 - `client_max_body_size` is set explicitly.
 - Security headers: `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, a CSP suited to the project.
-- `X-Forwarded-For` and `X-Forwarded-Proto` are passed upstream; the real client IP is logged.
+- nginx is the edge, so it overwrites rather than appends: `proxy_set_header X-Forwarded-For $remote_addr;` plus `X-Forwarded-Proto`. A client-sent value never reaches the app. The real client IP is logged.
+- `proxy_set_header X-Request-ID $request_id;` and `$request_id` in the access log format, so one request can be followed through every service.
+- Upstream headers that reveal the stack are dropped: `proxy_hide_header X-Powered-By;`.
+- In production, source maps are not served: `location ~* \.map$ { return 404; }`.
 - If TLS is needed, a separate decision record and todo box are opened. Local development uses plain http.
 
 ## Verification
