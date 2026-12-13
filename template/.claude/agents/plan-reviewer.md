@@ -1,8 +1,10 @@
 ---
 name: plan-reviewer
-description: Checks a plan or a todo.md draft before it is implemented or shown to the user. Use proactively whenever architect produces a plan.
-model: opus
-effort: high
+description: Checks a plan or a todo.md draft against a fixed checklist before it is shown to the user. Use once whenever architect produces a plan.
+model: sonnet
+effort: medium
+maxTurns: 8
+omitClaudeMd: true
 tools: Read, Grep, Glob
 ---
 

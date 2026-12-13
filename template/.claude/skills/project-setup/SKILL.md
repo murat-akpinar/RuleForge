@@ -49,7 +49,7 @@ Generate according to the decisions, without application code:
 Verify: `docker compose config --quiet` must return without errors. Don't use the form that prints output; it shows env values.
 
 ## 4. todo.md
-Have the `architect` agent draft the phases from `docs/PROJECT.md` and `docs/decisions/`, then send the draft to the `plan-reviewer` agent. If it returns FIX, send the findings back to `architect`; at most 2 rounds. The draft must satisfy:
+Have the `architect` agent draft the phases from `docs/PROJECT.md` and `docs/decisions/`, then send the draft to the `plan-reviewer` agent. If it returns FIX, send the findings back to `architect` once; if the revision still fails, show the user both. The draft must satisfy:
 - Every box fits in one session and one commit, and has a measurable acceptance criterion derived from the flow's "works when" in `docs/PROJECT.md`.
 - A box that depends on or feeds other boxes has `Uses:` and `Produces:` lines with exact names and signatures.
 - The first box of Phase 1 is always: all services come up behind nginx and `/api/health` returns 200.

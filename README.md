@@ -61,7 +61,7 @@ No application code is written at this stage. Even bringing the containers up is
 - **Phase closure:** the last box of every phase is the security and test closure. Coverage, dependency scan, image scan and secret-leak check must pass before the next phase.
 - **Docker:** only nginx publishes a port to the host; all traffic goes through it. Pinned image versions, multi-stage builds, non-root users, a healthcheck on every service.
 - **Identity:** commits go out under your git identity only. No `Co-Authored-By`, `Generated with Claude` or `Claude-Session` lines. The `check-commit.sh` hook enforces this on every commit, not only when the model remembers the rule.
-- **Code:** functional and without duplication. Feature blocks are marked with `--- START FEATURE: <name> ---`, and `MAP.md` refers to these names. Few comments, only when the "why" isn't obvious; important feature blocks get up to 3 lines under the marker. A `TODO` may stay in code but is also listed under `docs/todo.md` → Notes.
+- **Code:** functional and without duplication. Feature blocks are marked with `--- START FEATURE: <name> ---`, and `MAP.md` refers to these names. Few comments, only when the "why" isn't obvious; important feature blocks get up to 3 lines under the marker. A `TODO` may stay in code; the phase closure lists them and each is done or becomes a box.
 - **Facts, not guesses:** an API, flag or config key new to the repo is checked against the pinned version first; the summary keeps verified and assumed apart.
 - **Planning:** each core flow in `PROJECT.md` says what "works" looks like; boxes carry `Uses:` / `Produces:` so a fresh session knows its neighbours' names.
 
@@ -73,21 +73,19 @@ Kitchen logic: you don't send the head chef to chop carrots. The expensive model
 |---|---|---|---|
 | Main session | Sonnet / medium | Talks to you, writes the code | `settings.json` → `"model": "sonnet"`, `"effortLevel": "medium"` |
 | Advisor | Opus | Checks in when stuck and before finishing | `"advisorModel": "opus"` |
-| `Explore` | Haiku / medium | Searches code, files and web docs; read-only | Search tasks. Replaces the built-in Explore, which would otherwise run on the main model |
-| `architect` | Fable / high | Writes the todo.md draft and phase plans; read-only | Setup step 4, a new phase, or a box too big for one commit. Not every box: todo.md is already the plan |
-| `plan-reviewer` | Opus / high | Checks a plan against scope, decisions, box size and phase closure | Every plan architect produces; at most 2 rounds |
+| `Explore` | Haiku / medium, ≤ 12 turns, no CLAUDE.md | Open-ended search across many files or web docs; read-only | Only when the location is unknown; the main session does targeted lookups itself. Replaces the built-in Explore, which runs on a larger model (Opus on subscription and Console accounts) |
+| `architect` | Opus / high, ≤ 20 turns | Writes the todo.md draft and phase plans; read-only | Setup step 4, a new phase, or a box too big for one commit. Not every box: todo.md is already the plan |
+| `plan-reviewer` | Sonnet / medium, ≤ 8 turns, no CLAUDE.md | Checks a plan against a fixed checklist: scope, decisions, box size, `Uses`/`Produces`, phase closure | Every plan architect produces; one revision round, then you decide |
 | `test-runner` | Haiku / medium | Runs tests, format and lint; reports each exit code and only the failures | Before every commit; any non-zero exit blocks it |
-| `security-reviewer` | Opus / high | Reviews auth, authorization, payment, session, secret, personal-data and deletion code against `security.md`; cannot edit (no Bash) | When that code changes, before the commit |
+| `security-reviewer` | Opus / high, ≤ 15 turns, no CLAUDE.md | Reviews code against `security.md`; cannot edit (no Bash) | Per box only for auth, session, token, payment and secret code; once over the whole phase at closure (also personal data and deletion) |
+
+`maxTurns` caps how long an agent can run; at the cap it returns a partial result that can be resumed. `omitClaudeMd` starts an agent without CLAUDE.md (about 2k tokens per spawn); path-scoped rules still load when it reads matching files.
 
 Writing code deliberately stays in the main session: a subagent starts without the conversation's context, and splitting by area (frontend, payments) fragments that context. Payment and login code is not handed to the cheap model; it gets the strictest review instead.
 
 ### Customizing
 
-- **No Fable access, or too expensive:** in your personal `.claude/settings.local.json` (not committed), point the `fable` alias at another model. Per the docs, when `ANTHROPIC_DEFAULT_FABLE_MODEL` is set, `fable` resolves to it:
-  ```json
-  { "env": { "ANTHROPIC_DEFAULT_FABLE_MODEL": "claude-opus-5-5" } }
-  ```
-  Simpler: change the `model:` line in `.claude/agents/architect.md`.
+- **Stronger planner:** if you have Fable access and want it for planning, set `model: fable` in `.claude/agents/architect.md`. It is the most expensive tier, so the template defaults to Opus.
 - **Call an agent by name:** `@agent-architect ...`. Otherwise the main model decides which agent to call from its `description`; that is guidance, not a guarantee.
 - **Force everything onto one model:** set `CLAUDE_CODE_SUBAGENT_MODEL=<model>` and `CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1` under `env`. This ignores the `model:` fields.
 
@@ -97,7 +95,7 @@ Good to know:
 - `advisorModel` and `--advisor` don't show up in help output. In the first session, check with `/advisor` that the advisor is on.
 - The skill has no `model:`: a skill's `model` applies only when you type `/project-setup` yourself, and only for that turn. Setup is a long Q&A, so planning is delegated to the `architect` agent instead.
 - `test-runner` needs `Bash`; only its instructions keep it from changing files. The other agents are read-only by tool list, which Claude Code enforces.
-- Why these choices: the docs recommend Haiku for simple subagent jobs, Sonnet for most coding and the stronger model only for architecture and review, `medium` for scoped day-to-day work and `high` where verification matters. A subagent on the same model gives a fresh pair of eyes, not a smarter answer, so the reviewers run on a model above the one that wrote the work.
+- Why these choices: the docs recommend Haiku for simple subagent jobs, Sonnet for most coding and the stronger model only for architecture and review, `medium` for scoped day-to-day work and `high` where verification matters. A subagent on the same model gives a fresh pair of eyes, not a smarter answer, so `security-reviewer` runs on a model above the one that wrote the code. `plan-reviewer` only runs a mechanical checklist, so Sonnet is enough there.
 
 ## Optional plugins
 
@@ -110,7 +108,7 @@ Not installed by the template; add them yourself in Claude Code:
 | security-guidance | Warns about risky patterns while editing | `/plugin install security-guidance@claude-plugins-official` |
 | frontend-design | Guidance for distinctive UI work | `/plugin install frontend-design@claude-plugins-official` |
 
-Watch for overlap: superpowers brings its own planning and execution flow, which competes with `project-setup` and `architect`. When two instructions conflict, Claude picks one arbitrarily. If you install it, let the template's flow own setup and phase planning.
+Watch for overlap: superpowers brings its own planning and execution flow, which competes with `project-setup` and `architect`. When two instructions conflict, Claude picks one arbitrarily. If you install it, let the template's flow own setup and phase planning. Its `subagent-driven-development` and `dispatching-parallel-agents` skills spawn agents per task, which leads to long waits and high token use; `settings.json` denies both.
 
 ## Requirements
 

@@ -1,7 +1,7 @@
 # Project Rules
 
 ## At session start
-1. The `session-context.sh` hook has already printed the current box and any uncommitted changes. Then read in this order: `docs/PROJECT.md`, `docs/todo.md`, `docs/MAP.md`, `tmp/README.md` if present.
+1. The `session-context.sh` hook has already printed the current box and any uncommitted changes. Read `docs/MAP.md`; open `docs/PROJECT.md`, `docs/decisions/` or `tmp/README.md` only when the box needs them.
 2. If `docs/PROJECT.md` is not filled in or the repo has no commit yet, setup is not finished: run the `project-setup` skill, continue at its first step whose output is missing, and do not write code.
 3. Otherwise continue from the first unchecked box in `docs/todo.md`.
 
@@ -44,7 +44,7 @@ Each container lives in its own directory with its own Dockerfile (`backend/`, `
   // Refresh tokens rotate on every use; reuse revokes the family (security.md).
   // --- END FEATURE: user-login ---
   ```
-- `// TODO: <note>` is allowed where something must be revisited. Every TODO also goes into `docs/todo.md` → **Notes** in the same commit, so it isn't lost; when it's done, both are removed.
+- `// TODO: <note>` is allowed where something must be revisited. The phase closure lists them with grep; each is either done or turned into a box.
 - Detailed rules: `.claude/rules/security.md` (security, logging, browser, sessions, SonarQube), `.claude/rules/reliability.md` (timeouts, pagination, idempotency), `.claude/rules/database.md` (migrations, queries, backups), `.claude/rules/docker.md`.
 
 ## Facts, not guesses
@@ -60,11 +60,11 @@ Each container lives in its own directory with its own Dockerfile (`backend/`, `
 Three sections: **Directories**, **Feature index**, **Shared helpers**. Updated in the same commit whenever a file is added, moved or deleted, or a new feature marker is opened. Kept short, not a file-by-file listing.
 
 ## Agents
-Defined in `.claude/agents/`. Delegate to them instead of doing the work in the main session:
-- `Explore`: searching code and documents (replaces the built-in Explore so searches run on Haiku).
-- `architect` → `plan-reviewer`: only for the todo.md draft in setup, the boxes of a new phase, or splitting a box that turned out too big for one commit. A normal box is already planned in `docs/todo.md`; don't re-plan it. If plan-reviewer returns FIX, send the findings back to architect; at most 2 rounds, then ask me.
+Defined in `.claude/agents/`. Do targeted lookups (a known file, a known symbol, one grep) yourself; every spawn costs time and tokens. Implementation is never delegated.
+- `Explore`: open-ended searches across many files or web docs, when you don't know where to look. Runs on Haiku.
+- `architect` → `plan-reviewer`: only for the todo.md draft in setup, the boxes of a new phase, or splitting a box that turned out too big for one commit. A normal box is already planned in `docs/todo.md`; don't re-plan it. If plan-reviewer returns FIX, send the findings back to architect once; if the revision still fails, show me both.
 - `test-runner`: before every commit. The result is the exit codes it reports: any non-zero means no commit.
-- `security-reviewer`: after changing authentication, authorization, payment, session, secret-handling, personal-data or data-deletion code, before the commit. Pass it the changed and new files (`git status --porcelain`).
+- `security-reviewer`: after changing authentication, authorization, session, token, payment or secret-handling code, before the commit; and once at phase closure over the whole phase, which also covers personal data and deletion. Pass it the changed and new files (`git status --porcelain`).
 
 ## Workflow (for every box)
 1. Take one box and do only that. If you notice an out-of-scope need, don't do it; list it as "suggested" in the summary.

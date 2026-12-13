@@ -1,8 +1,9 @@
 ---
 name: architect
 description: Writes the todo.md draft in project-setup, the boxes of a new phase, or the split of a box that turned out too big for one commit. Read-only; returns the plan, does not write files.
-model: fable
+model: opus
 effort: high
+maxTurns: 20
 tools: Read, Grep, Glob
 ---
 

@@ -7,7 +7,7 @@ paths:
 
 # Security and Code Quality
 
-Source: OWASP Top 10 and the SonarQube "Sonar way" rule set. Followed while writing code, checked item by item at phase closure.
+Source: OWASP Top 10 and the SonarQube "Sonar way" rule set. Followed while writing code; `security-reviewer` checks it per sensitive box and over the whole phase at closure.
 
 ## Secrets
 - Secrets, passwords, tokens, API keys and connection strings never go into code, tests, logs or sample data. Env variables only.
@@ -69,10 +69,5 @@ Source: OWASP Top 10 and the SonarQube "Sonar way" rule set. Followed while writ
 - No magic numbers or strings; use named constants.
 - No `any`, implicit types or type coercion. Public functions have explicit return types.
 - Resources (files, connections, sockets) are closed with `with` / `defer` / `try-finally`.
-- A `TODO` in code is also listed in `docs/todo.md` → **Notes** (rule in `CLAUDE.md` → Code style). An unlisted TODO is not committed.
 - Every function containing branching, computation or an authorization check comes with at least one test.
-
-## Phase closure gate
-- Line coverage on new code ≥ 80%, duplication ≤ 3%, zero new blocker/critical findings.
-- No critical or high CVEs in dependency and image scans.
-- If a Sonar server is set up, `sonar-project.properties` is added in a single box; until then this list is checked by hand.
+- If a Sonar server is set up, `sonar-project.properties` is added in a single box; until then these limits are checked by hand.

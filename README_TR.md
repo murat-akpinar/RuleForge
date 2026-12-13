@@ -61,7 +61,7 @@ Uygulama kodu bu aşamada yazılmaz. Container'ları ayağa kaldırmak bile `doc
 - **Faz kapanışı:** her fazın son kutucuğu güvenlik ve test kapanışıdır. Kapsam, bağımlılık taraması, imaj taraması, sır sızıntısı kontrolü geçmeden sonraki faza geçilmez.
 - **Docker:** host'a yalnızca nginx port açar, tüm trafik oradan geçer. Sabit imaj sürümü, multi-stage build, root olmayan kullanıcı, her serviste healthcheck.
 - **Kimlik:** commit'ler yalnızca senin git kimliğinle atılır. `Co-Authored-By`, `Generated with Claude` ve `Claude-Session` satırları çıkmaz. `check-commit.sh` hook'u bunu her commit'te zorlar; modelin kuralı hatırlamasına bırakılmaz.
-- **Kod:** fonksiyonel ve tekrarsız. Feature blokları `--- START FEATURE: <ad> ---` ile işaretlenir, `MAP.md` bu adlara referans verir. Az yorum, yalnızca "neden" açık değilse; önemli feature bloklarına işaretin altında en fazla 3 satır. `TODO` kodda kalabilir ama `docs/todo.md` → Notes'a da yazılır.
+- **Kod:** fonksiyonel ve tekrarsız. Feature blokları `--- START FEATURE: <ad> ---` ile işaretlenir, `MAP.md` bu adlara referans verir. Az yorum, yalnızca "neden" açık değilse; önemli feature bloklarına işaretin altında en fazla 3 satır. `TODO` kodda kalabilir; faz kapanışı hepsini listeler, her biri ya biter ya kutucuğa dönüşür.
 - **Tahmin değil, gerçek:** repoda yeni kullanılan API, flag veya config anahtarı önce sabitlenmiş sürümde doğrulanır; özet doğrulananla varsayılanı ayırır.
 - **Planlama:** `PROJECT.md`'deki her ana akış "çalıştı"nın neye benzediğini söyler; kutucuklar `Uses:` / `Produces:` taşır, böylece temiz oturum komşu kutucukların adlarını bilir.
 
@@ -73,21 +73,19 @@ Mutfak mantığı: baş şefi havuç doğramaya göndermezsin. Pahalı model kı
 |---|---|---|---|
 | Ana oturum | Sonnet / medium | Seninle konuşur, kodu yazar | `settings.json` → `"model": "sonnet"`, `"effortLevel": "medium"` |
 | Danışman | Opus | Takılınca ve bitirmeden önce kontrol | `"advisorModel": "opus"` |
-| `Explore` | Haiku / medium | Kod, dosya ve web dokümanı taraması; salt okunur | Arama işlerinde. Hazır Explore ajanının yerine geçer; yoksa tarama ana modelde yapılırdı |
-| `architect` | Fable / high | todo.md taslağını ve faz planlarını yazar; salt okunur | Kurulumun 4. adımı, yeni faz veya tek commit'e sığmayan kutucuk. Her kutucukta değil: plan zaten todo.md |
-| `plan-reviewer` | Opus / high | Planı kapsam, kararlar, kutucuk boyutu ve faz kapanışına göre denetler | architect her plan ürettiğinde; en fazla 2 tur |
+| `Explore` | Haiku / medium, ≤ 12 tur, CLAUDE.md'siz | Birçok dosyada veya web dokümanında açık uçlu arama; salt okunur | Yalnızca yer bilinmiyorsa; hedefli aramaları ana oturum kendisi yapar. Hazır Explore ajanının yerine geçer; o daha büyük bir modelde çalışır (abonelik ve Console hesaplarında Opus) |
+| `architect` | Opus / high, ≤ 20 tur | todo.md taslağını ve faz planlarını yazar; salt okunur | Kurulumun 4. adımı, yeni faz veya tek commit'e sığmayan kutucuk. Her kutucukta değil: plan zaten todo.md |
+| `plan-reviewer` | Sonnet / medium, ≤ 8 tur, CLAUDE.md'siz | Planı sabit bir listeye göre denetler: kapsam, kararlar, kutucuk boyutu, `Uses`/`Produces`, faz kapanışı | architect her plan ürettiğinde; bir düzeltme turu, sonra sen karar verirsin |
 | `test-runner` | Haiku / medium | Test, format ve lint çalıştırır; her komutun çıkış kodunu ve yalnızca hataları bildirir | Her commit öncesi; sıfır olmayan çıkış kodu commit'i durdurur |
-| `security-reviewer` | Opus / high | Giriş, yetki, ödeme, oturum, sır, kişisel veri ve silme kodunu `security.md`'ye göre inceler; dosya değiştiremez (Bash yok) | Bu kodlar değiştiğinde, commit öncesi |
+| `security-reviewer` | Opus / high, ≤ 15 tur, CLAUDE.md'siz | Kodu `security.md`'ye göre inceler; dosya değiştiremez (Bash yok) | Kutucuk başına yalnızca giriş, oturum, token, ödeme ve sır kodunda; faz kapanışında tüm faz için bir kez (kişisel veri ve silme dahil) |
+
+`maxTurns` bir ajanın ne kadar çalışabileceğini sınırlar; sınıra gelince yarım sonuç döner ve kaldığı yerden devam ettirilebilir. `omitClaudeMd` ajanı CLAUDE.md'siz başlatır (her çağrıda yaklaşık 2k token); yola bağlı kurallar eşleşen dosyayı okuyunca yine yüklenir.
 
 Kod yazmak bilerek ana oturumda kalır: alt ajan konuşmanın bağlamı olmadan başlar, alana göre (ön yüz, ödeme) bölmek bağlamı parçalar. Ödeme ve giriş kodu ucuz modele verilmez; tam tersine en sıkı incelemeyi alır.
 
 ### Özelleştirme
 
-- **Fable yoksa veya pahalı geliyorsa:** kişisel `.claude/settings.local.json` (git'e girmez) içinde `fable` takma adını başka modele yönlendir. Dokümana göre `ANTHROPIC_DEFAULT_FABLE_MODEL` ayarlanınca `fable` bu modele çözülür:
-  ```json
-  { "env": { "ANTHROPIC_DEFAULT_FABLE_MODEL": "claude-opus-5-5" } }
-  ```
-  Daha basit yol: `.claude/agents/architect.md` içinde `model:` satırını değiştir.
+- **Daha güçlü planlayıcı:** Fable erişimin varsa ve planlamada onu istiyorsan `.claude/agents/architect.md` içinde `model: fable` yap. En pahalı seviye olduğu için şablon varsayılan olarak Opus kullanır.
 - **Bir ajanı adıyla çağırmak:** `@agent-architect ...`. Normalde hangi ajanın çağrılacağına ana model `description` alanına bakarak karar verir; bu bir yönlendirmedir, garanti değildir.
 - **Hepsini tek modele zorlamak:** `env` içinde `CLAUDE_CODE_SUBAGENT_MODEL=<model>` ve `CLAUDE_CODE_SUBAGENT_MODEL_FORCE=1`. Bu, `model:` alanlarını yok sayar.
 
@@ -97,7 +95,7 @@ Bilinmesi gerekenler:
 - `advisorModel` ve `--advisor` yardım çıktısında görünmez. İlk oturumda `/advisor` ile danışmanın açık olduğunu kontrol et.
 - Skill'e `model:` verilmedi: skill'in `model` alanı yalnızca `/project-setup` elle yazıldığında ve o tur için geçerli. Kurulum uzun bir soru-cevap olduğu için planlama `architect` ajanına devredildi.
 - `test-runner` `Bash` kullanmak zorunda; dosya değiştirmemesi yalnızca talimatla sağlanır. Diğer ajanlar araç listesiyle salt okunur, bunu Claude Code zorlar.
-- Neden bu seçimler: dokümanlar basit alt ajan işleri için Haiku'yu, kodun çoğu için Sonnet'i, güçlü modeli yalnızca mimari ve inceleme için önerir; kapsamı belli günlük işte `medium`, doğrulamanın önemli olduğu yerde `high`. Aynı modeldeki alt ajan daha akıllı cevap değil, sadece taze bir göz verir; bu yüzden denetçiler işi yazandan daha güçlü modelde çalışır.
+- Neden bu seçimler: dokümanlar basit alt ajan işleri için Haiku'yu, kodun çoğu için Sonnet'i, güçlü modeli yalnızca mimari ve inceleme için önerir; kapsamı belli günlük işte `medium`, doğrulamanın önemli olduğu yerde `high`. Aynı modeldeki alt ajan daha akıllı cevap değil, sadece taze bir göz verir; bu yüzden `security-reviewer` kodu yazandan daha güçlü modelde çalışır. `plan-reviewer` yalnızca mekanik bir kontrol listesi uyguladığı için orada Sonnet yeterli.
 
 ## İsteğe bağlı plugin'ler
 
@@ -110,7 +108,7 @@ Bilinmesi gerekenler:
 | security-guidance | Düzenleme sırasında riskli kalıplar için uyarır | `/plugin install security-guidance@claude-plugins-official` |
 | frontend-design | Özgün arayüz tasarımı için rehberlik | `/plugin install frontend-design@claude-plugins-official` |
 
-Çakışmaya dikkat: superpowers kendi planlama ve uygulama akışını getirir, bu `project-setup` ve `architect` ile yarışır. İki talimat çeliştiğinde Claude birini rastgele seçer. Kurarsan kurulumu ve faz planlamasını şablonun akışına bırak.
+Çakışmaya dikkat: superpowers kendi planlama ve uygulama akışını getirir, bu `project-setup` ve `architect` ile yarışır. İki talimat çeliştiğinde Claude birini rastgele seçer. Kurarsan kurulumu ve faz planlamasını şablonun akışına bırak. `subagent-driven-development` ve `dispatching-parallel-agents` skill'leri her görev için ajan açar; bu uzun beklemeye ve yüksek token harcamasına yol açar, `settings.json` ikisini de engeller.
 
 ## Gereksinimler
 

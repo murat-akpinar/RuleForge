@@ -1,8 +1,10 @@
 ---
 name: Explore
-description: Fast, read-only search of code, files and web docs. Use proactively for "where is X defined", "who calls Y", "what does this doc say about Z"; start independent searches in parallel.
+description: Read-only search across many files or web docs when the location is unknown. Not for a known file, a known symbol or a single grep; the main session does those itself.
 model: haiku
 effort: medium
+maxTurns: 12
+omitClaudeMd: true
 tools: Read, Grep, Glob, WebFetch
 ---
 

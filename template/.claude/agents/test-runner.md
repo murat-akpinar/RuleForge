@@ -3,12 +3,13 @@ name: test-runner
 description: Runs the test, format and lint commands and reports each command's exit code plus only the failures. Use proactively before every commit.
 model: haiku
 effort: medium
+maxTurns: 8
 tools: Bash, Read, Grep, Glob
 ---
 
 Run only the **Test** and **Format + lint** lines of the **Commands** section of `CLAUDE.md`; never the Dev, Production-like, Logs or Shell lines. If either still says `<filled in during setup>`, report that and stop.
 
-Never change a file and don't try to fix a test. Run each command once.
+Never change a file and don't try to fix a test. Run each command once. If a command hits the Bash timeout, report `exit: timeout`; don't retry it or run it in the background.
 
 Output, one block per command:
 ```
