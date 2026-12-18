@@ -96,16 +96,18 @@ Defined in `.claude/agents/`. Do targeted lookups (a known file, a known symbol,
    ```
 
 ## End of phase
-The last box of every phase is the security and test closure; it cannot be skipped, and the next phase does not start before it passes. After the closure passes, ask about a tag. If I approve:
+The last box of every phase is the security and test closure; it cannot be skipped, and the next phase does not start before it passes. Its commit title is `chore: close phase N`; the next closure's scans start at that commit. No tag is created at a phase end.
+
+## Release
+Only when I say the project is complete, or ask for a release; never on your own, and never in an unattended run. The version is never made up:
+- First release: I give the number (`v1.0.0`). `git cliff --tag v1.0.0 -o CHANGELOG.md`
+- Later releases: `v="$(git cliff --bumped-version)"` and `git cliff --bump -o CHANGELOG.md`; show me `$v` before tagging.
 ```
-v="$(git cliff --bumped-version)"
-git cliff --bump -o CHANGELOG.md
 git add CHANGELOG.md
 git commit -m "chore: release $v"
 git tag -a "$v" -m "$v"   # annotated: --follow-tags pushes only annotated tags
 git push --follow-tags
 ```
-The version number is computed with `git cliff --bumped-version`, never made up.
 
 ## When stuck
 If you can't solve the same problem in 2 attempts, stop. Write what you tried and the error, and ask me. Don't try the same approach a third time.

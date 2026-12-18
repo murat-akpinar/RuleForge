@@ -25,11 +25,11 @@ Rules:
   - Acceptance: format and lint clean → `<lint command>`
   - Acceptance: dependency scan clean → `<npm audit --audit-level=high | pip-audit | govulncheck>`
   - Acceptance: image scan clean → `docker scout cves --only-severity critical,high <image>` or `trivy image --severity CRITICAL,HIGH <image>`
-  - Acceptance: no secret leaks → empty output from (Phase 1 scans the whole history, later phases start at the last tag):
-    `r=$(git describe --tags --abbrev=0 2>/dev/null) && r="$r..HEAD"; git log -p $r -- . ':!.env.example' | grep -nEi "^\+.*(password|secret|token|api[_-]?key)[a-z_]*[[:space:]]*[:=][[:space:]]*[\"']?[^\$\"'[:space:]<{][^[:space:]]{5,}" | grep -vE 'environ|getenv|process\.env'`
+  - Acceptance: no secret leaks → empty output from (Phase 1 scans the whole history, later phases start at the previous `chore: close phase` commit):
+    `r=$(git log --grep='^chore: close phase' -1 --format=%H); [ -n "$r" ] && r="$r..HEAD"; git log -p $r -- . ':!.env.example' | grep -nEi "^\+.*(password|secret|token|api[_-]?key)[a-z_]*[[:space:]]*[:=][[:space:]]*[\"']?[^\$\"'[:space:]<{][^[:space:]]{5,}" | grep -vE 'environ|getenv|process\.env'`
   - Acceptance: production frontend build has no source maps → `find <build dir> -name '*.map'` is empty (skip if there is no frontend)
   - Acceptance: `security-reviewer` returns PASS on the files changed in this phase (all of `security.md`, including personal data and deletion); findings are fixed or written to a decision record. Files:
-    `r=$(git describe --tags --abbrev=0 2>/dev/null) && r="$r..HEAD"; git log --name-only --format= $r | sort -u`
+    `r=$(git log --grep='^chore: close phase' -1 --format=%H); [ -n "$r" ] && r="$r..HEAD"; git log --name-only --format= $r | sort -u`
   - Acceptance: `.env.example` up to date, `docs/MAP.md` up to date
   - Acceptance: every `TODO` in code is done or turned into a box → `grep -rn "TODO" --exclude-dir=.git --exclude-dir=.claude --exclude-dir=tmp --exclude-dir=node_modules --exclude-dir=docs --exclude="*.md" .`
 
