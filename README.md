@@ -50,7 +50,7 @@ No application code is written at this stage. Even bringing the containers up is
 | `.claude/agents/` | Subagents with their own model and effort level (below) |
 | `docs/PROJECT.md` | Goal, v1 scope, what is deliberately out of scope |
 | `docs/MAP.md` | Directories, feature index, shared helpers |
-| `docs/todo.md` | Phases and boxes with acceptance criteria |
+| `docs/todo.md` | Phases and boxes with acceptance criteria; each box names its model/effort (`Run:`) and its checking agents (`Agents:`), chosen by `architect` |
 | `docs/decisions/` | Infrastructure decisions (ADR) |
 | `cliff.toml` | CHANGELOG generation |
 | `tmp/` | Source material. Kept out of git and images; Claude only reads it |
@@ -72,7 +72,7 @@ Kitchen logic: you don't send the head chef to chop carrots. The expensive model
 | Who | Model / effort | What it does | When it runs |
 |---|---|---|---|
 | Main session | Sonnet / medium | Talks to you, writes the code | `settings.json` → `"model": "sonnet"`, `"effortLevel": "medium"` |
-| Advisor | Opus | Checks in when stuck and before finishing | `"advisorModel": "opus"` |
+| Advisor | Opus | Consulted at three moments: before an approach the box doesn't spell out, when the same error returns, before the box commit | `"advisorModel": "opus"` |
 | `Explore` | Haiku / medium, ≤ 12 turns, no CLAUDE.md | Open-ended search across many files or web docs; read-only | Only when the location is unknown; the main session does targeted lookups itself. Replaces the built-in Explore, which runs on a larger model (Opus on subscription and Console accounts) |
 | `architect` | Opus / high, ≤ 20 turns | Writes the todo.md draft and phase plans; read-only | Setup step 4, a new phase, or a box too big for one commit. Not every box: todo.md is already the plan |
 | `plan-reviewer` | Sonnet / medium, ≤ 8 turns, no CLAUDE.md | Checks a plan against a fixed checklist: scope, decisions, box size, `Uses`/`Produces`, phase closure | Every plan architect produces; one revision round, then you decide |

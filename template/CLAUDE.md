@@ -3,7 +3,7 @@
 ## At session start
 1. The `session-context.sh` hook has already printed the current box and any uncommitted changes. Read `docs/MAP.md`; open `docs/PROJECT.md`, `docs/decisions/` or `tmp/README.md` only when the box needs them.
 2. If `docs/PROJECT.md` is not filled in or the repo has no commit yet, setup is not finished: run the `project-setup` skill, continue at its first step whose output is missing, and do not write code.
-3. Otherwise continue from the first unchecked box in `docs/todo.md`.
+3. Otherwise continue from the first unchecked box in `docs/todo.md`. Its `Run:` line is the model and effort for this session; if it names a stronger model than the one you run on (haiku < sonnet < opus < fable), tell me which model and effort to switch to and wait.
 
 ## Language
 - Code, identifiers and feature marker names are in English.
@@ -61,7 +61,8 @@ Each container lives in its own directory with its own Dockerfile (`backend/`, `
 Three sections: **Directories**, **Feature index**, **Shared helpers**. Updated in the same commit whenever a file is added, moved or deleted, or a new feature marker is opened. Kept short, not a file-by-file listing.
 
 ## Agents
-Defined in `.claude/agents/`. Do targeted lookups (a known file, a known symbol, one grep) yourself; every spawn costs time and tokens. Implementation is never delegated.
+Defined in `.claude/agents/`. Do targeted lookups (a known file, a known symbol, one grep) yourself; every spawn costs time and tokens. Implementation is never delegated. Each box's `Agents:` line is the minimum that runs for it; the triggers below still apply when the work turns out to touch more: `∥` means spawn them in one message, `→` means in that order; a `model/effort` written after an agent overrides its default for that call.
+- Advisor (when the advisor tool is available and you are not on Opus): consult it at exactly three moments: before you choose an approach the box doesn't spell out; when the same error comes back after your first fix, before the second attempt; and before the box commit, after the box's agents pass. Not otherwise.
 - `Explore`: open-ended searches across many files or web docs, when you don't know where to look. Runs on Haiku.
 - `architect` → `plan-reviewer`: only for the todo.md draft in setup, the boxes of a new phase, or splitting a box that turned out too big for one commit. A normal box is already planned in `docs/todo.md`; don't re-plan it. If plan-reviewer returns FIX, send the findings back to architect once; if the revision still fails, show me both.
 - `test-runner`: before every box commit (the setup skeleton commit has no tests yet). The result is the exit codes it reports: any non-zero means no commit.

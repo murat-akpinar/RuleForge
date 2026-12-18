@@ -56,6 +56,7 @@ Have the `architect` agent draft the phases from `docs/PROJECT.md` and `docs/dec
 - A box that depends on or feeds other boxes has `Uses:` and `Produces:` lines with exact names and signatures.
 - The first box of Phase 1 is always: all services come up behind nginx and `/api/health` returns 200.
 - If there is a db component: a destructive migration is its own box, and a backups box (schedule, retention, tested restore) comes before the first production deploy (`.claude/rules/database.md`).
+- Every box has `Run:` and `Agents:` lines (model, effort, who checks it).
 - **The last box of every phase is the security and test closure.** Copy the closure template in `docs/todo.md` and fill in the commands for this project's stack. This box cannot be skipped; the next phase doesn't start until the closure passes.
 
 Show the reviewed draft to the user, take their corrections, then write it.

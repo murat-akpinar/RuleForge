@@ -50,7 +50,7 @@ Uygulama kodu bu aşamada yazılmaz. Container'ları ayağa kaldırmak bile `doc
 | `.claude/agents/` | Model ve efor seviyesi tanımlı alt ajanlar (aşağıda) |
 | `docs/PROJECT.md` | Amaç, v1 kapsamı, bilerek kapsam dışı bırakılanlar |
 | `docs/MAP.md` | Dizinler, feature indeksi, ortak yardımcılar |
-| `docs/todo.md` | Fazlar ve kabul kriterli kutucuklar |
+| `docs/todo.md` | Fazlar ve kabul kriterli kutucuklar; her kutucuk model/effort'unu (`Run:`) ve kontrol eden ajanları (`Agents:`) yazar, `architect` seçer |
 | `docs/decisions/` | Altyapı kararları (ADR) |
 | `cliff.toml` | CHANGELOG üretimi |
 | `tmp/` | Kaynak materyal. Git'e ve imaja girmez, Claude yalnızca okur |
@@ -72,7 +72,7 @@ Mutfak mantığı: baş şefi havuç doğramaya göndermezsin. Pahalı model kı
 | Kim | Model / efor | Ne yapar | Nasıl devreye girer |
 |---|---|---|---|
 | Ana oturum | Sonnet / medium | Seninle konuşur, kodu yazar | `settings.json` → `"model": "sonnet"`, `"effortLevel": "medium"` |
-| Danışman | Opus | Takılınca ve bitirmeden önce kontrol | `"advisorModel": "opus"` |
+| Danışman | Opus | Üç anda danışılır: kutucuğun belirtmediği bir yaklaşımdan önce, aynı hata tekrar edince, kutucuk commit'inden önce | `"advisorModel": "opus"` |
 | `Explore` | Haiku / medium, ≤ 12 tur, CLAUDE.md'siz | Birçok dosyada veya web dokümanında açık uçlu arama; salt okunur | Yalnızca yer bilinmiyorsa; hedefli aramaları ana oturum kendisi yapar. Hazır Explore ajanının yerine geçer; o daha büyük bir modelde çalışır (abonelik ve Console hesaplarında Opus) |
 | `architect` | Opus / high, ≤ 20 tur | todo.md taslağını ve faz planlarını yazar; salt okunur | Kurulumun 4. adımı, yeni faz veya tek commit'e sığmayan kutucuk. Her kutucukta değil: plan zaten todo.md |
 | `plan-reviewer` | Sonnet / medium, ≤ 8 tur, CLAUDE.md'siz | Planı sabit bir listeye göre denetler: kapsam, kararlar, kutucuk boyutu, `Uses`/`Produces`, faz kapanışı | architect her plan ürettiğinde; bir düzeltme turu, sonra sen karar verirsin |
