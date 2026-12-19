@@ -42,6 +42,7 @@ No application code is written at this stage. Even bringing the containers up is
 | `.claude/settings.json` | Turns off Claude attribution, blocks or gates dangerous commands; Sonnet main model, Opus advisor |
 | `.claude/hooks/session-context.sh` | At session start and after `/clear` or `/compact`, tells Claude the current phase, box and uncommitted changes |
 | `.claude/hooks/check-commit.sh` | Blocks a `git commit` with Claude attribution or a non-Conventional title, before it runs |
+| `.claude/hooks/format-file.sh` | Formats each file right after Claude edits it, using the formatter chosen at setup |
 | `.claude/rules/docker.md` | Loaded only when Dockerfile / compose / nginx files are touched |
 | `.claude/rules/security.md` | Loaded only when source files are touched: OWASP, logging, the browser as hostile ground (F12), token and API key lifetimes, multi-instance sessions, SonarQube |
 | `.claude/rules/reliability.md` | Loaded with source files: timeouts on outbound calls, pagination limits, idempotency keys |

@@ -42,6 +42,7 @@ Uygulama kodu bu aşamada yazılmaz. Container'ları ayağa kaldırmak bile `doc
 | `.claude/settings.json` | Claude imzasını kapatır, tehlikeli komutları engeller veya onaya bağlar; Sonnet ana model, Opus danışman |
 | `.claude/hooks/session-context.sh` | Oturum başında ve `/clear` ya da `/compact` sonrası Claude'a güncel fazı, kutucuğu ve commit edilmemiş değişiklikleri söyler |
 | `.claude/hooks/check-commit.sh` | Claude imzası taşıyan ya da başlığı Conventional Commits olmayan `git commit`'i çalışmadan engeller |
+| `.claude/hooks/format-file.sh` | Claude'un düzenlediği her dosyayı, kurulumda seçilen formatter ile hemen formatlar |
 | `.claude/rules/docker.md` | Yalnızca Dockerfile / compose / nginx dosyalarına dokunulurken yüklenir |
 | `.claude/rules/security.md` | Yalnızca kaynak dosyalara dokunulurken yüklenir: OWASP, loglama, tarayıcıya güvenmeme (F12), token ve API key süreleri, çok sunuculu session, SonarQube |
 | `.claude/rules/reliability.md` | Kaynak dosyalarla yüklenir: dış çağrılarda timeout, sayfalama sınırı, idempotency key |

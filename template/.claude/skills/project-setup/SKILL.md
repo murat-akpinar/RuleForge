@@ -37,7 +37,7 @@ Order:
 4. **Data.** Database, schema approach, migration tool, which personal fields are stored and for how long. Skip this decision if there is no db component.
 5. **Dev loop.** Which directory is bind-mounted in `compose.override.yaml`, how hot reload works, what the test and lint commands are.
 
-Write the test, format and lint commands into the **Commands** section of `CLAUDE.md`; no `<filled in during setup>` placeholders may remain there. Fill in the **Components** table and the **Decisions** list in `docs/PROJECT.md`.
+Write the test, format and lint commands into the **Commands** section of `CLAUDE.md`; no `<filled in during setup>` placeholders may remain there. Fill in the **Components** table and the **Decisions** list in `docs/PROJECT.md`. Also fill the `case` block in `.claude/hooks/format-file.sh` with one line per file type, using the same formatter as the Commands section; it must run on the host, so if the formatter lives only in a container, leave the block empty.
 
 ## 3. Skeleton
 Generate according to the decisions, without application code:
