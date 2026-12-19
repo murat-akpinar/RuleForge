@@ -26,7 +26,7 @@ Copy-Item -Recurse -Force RuleForge\template\* $HOME\my-new-project\
 cd $HOME\my-new-project; claude
 ```
 
-Because `docs/PROJECT.md` is empty, Claude runs the `project-setup` skill. Its first question is the language for docs and commit descriptions (default English); the template itself is in English.
+Because `docs/PROJECT.md` is empty, Claude runs the `project-setup` skill. Its first question is the language for docs and commit descriptions (default English); the template itself is in English. It also asks whether you keep a notes folder shared across projects and, if so, connects it to Claude for this project only (`.claude/settings.local.json`, not committed).
 
 ```
 discovery → decisions (ADR) → skeleton → todo.md → first commit → stop

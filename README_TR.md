@@ -26,7 +26,7 @@ Copy-Item -Recurse -Force RuleForge\template\* $HOME\yeni-projem\
 cd $HOME\yeni-projem; claude
 ```
 
-`docs/PROJECT.md` boş olduğu için Claude `project-setup` skill'ini çalıştırır. Kurulumun ilk sorusu dokümanların ve commit açıklamalarının dilidir (varsayılan İngilizce); şablonun kendisi İngilizcedir.
+`docs/PROJECT.md` boş olduğu için Claude `project-setup` skill'ini çalıştırır. Kurulumun ilk sorusu dokümanların ve commit açıklamalarının dilidir (varsayılan İngilizce); şablonun kendisi İngilizcedir. Ayrıca projeler arası ortak bir not klasörün olup olmadığını sorar; varsa yalnızca bu proje için (`.claude/settings.local.json`, commit edilmez) Claude'a bağlar.
 
 ```
 keşif → kararlar (ADR) → iskelet → todo.md → ilk commit → dur
