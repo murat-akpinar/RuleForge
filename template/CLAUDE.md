@@ -76,6 +76,7 @@ Defined in `.claude/agents/`. Do targeted lookups (a known file, a known symbol,
 4. Mark the box `[x]`, update `docs/MAP.md`. Check:
    `grep -rn "START FEATURE:" --exclude-dir=.git --exclude-dir=.claude --exclude-dir=tmp --exclude-dir=node_modules --exclude-dir=docs --exclude=CLAUDE.md --exclude=CHANGELOG.md .`
    every name in the output must appear in MAP.
+   If `CLAUDE.local.md` names a notes folder, follow its rule for writing a note now, before the commit.
 5. Commit and push. A `fix` commit gets a one-line body with the cause (`-m "fix: …" -m "Cause: …"`), so the history says why, not only what:
    ```
    git add -A
