@@ -28,7 +28,7 @@ Ask the user one at a time and collect the answers:
 
 Write the answers to `docs/PROJECT.md` and get it approved.
 
-If a notes folder path was given: check it exists and is a directory, then expand it to an absolute path and merge it into `.claude/settings.local.json` under `permissions.additionalDirectories` (create the file if missing, keep other keys; it is gitignored, so the path stays personal). Write to `CLAUDE.local.md` (also gitignored): the path, "consult it when starting a problem that may have been solved in another project; add a note only when I ask; never write secrets there". Tell the user it takes effect in the next session.
+If a notes folder path was given: check it exists and is a directory, then expand it to an absolute path and merge it into `.claude/settings.local.json` under `permissions.additionalDirectories` (create the file if missing, keep other keys; it is gitignored, so the path stays personal). Write to `CLAUDE.local.md` (also gitignored): the path, "start at `<path>/index.md`, then the project's own `index.md`, when starting a problem that may have been solved in another project; add a note (and its index line) only when I ask; never write secrets there". Tell the user it takes effect in the next session.
 
 ## 2. Decisions
 Propose decisions one at a time, with reasoning, and get approval. Each approved decision is written to `docs/decisions/NNN-topic.md` (template: `docs/decisions/000-template.md`).
