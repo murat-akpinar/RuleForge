@@ -23,12 +23,12 @@ Ask the user one at a time and collect the answers:
 - What are we building, who will use it, what is the core flow?
 - What is in v1 scope? More importantly: what is deliberately **not** in v1?
 - For each core flow: what will we observe when it works? ("After login the user lands on the dashboard.") Keep asking until every flow has one; this is where acceptance criteria come from.
-- Do you keep a notes folder outside this project, shared across projects (lessons, snippets)? If yes, ask for its path; if no, skip.
+- Do you keep a notes folder outside this project, shared across projects (lessons, snippets)? If yes, ask for its path, then ask whether it is backed up and where; if no, skip.
 - Is there source material? If so, ask them to put it in `tmp/` and fill in `tmp/README.md` themselves. `tmp/` is read-only: you read files there but never change them.
 
 Write the answers to `docs/PROJECT.md` and get it approved.
 
-If a notes folder path was given: check it exists and is a directory, then expand it to an absolute path and merge it into `.claude/settings.local.json` under `permissions.additionalDirectories` (create the file if missing, keep other keys; it is gitignored, so the path stays personal). Write to `CLAUDE.local.md` (also gitignored): the path, "start at `<path>/index.md`, then the project's own `index.md`, when starting a problem that may have been solved in another project; add a note (and its index line) only when I ask; never write secrets there". Tell the user it takes effect in the next session.
+If a notes folder path was given: check it exists and is a directory, then expand it to an absolute path and merge it into `.claude/settings.local.json` under `permissions.additionalDirectories` (create the file if missing, keep other keys; it is gitignored, so the path stays personal). Write to `CLAUDE.local.md` (also gitignored): the path, "start at `<path>/index.md`, then the project's own `index.md`, when starting a problem that may have been solved in another project; add a note (and its index line) only when I ask; never write secrets there". If a backup place was given, add it too: "after adding a note, remind me to back up; never push or copy it yourself". Tell the user it takes effect in the next session.
 
 ## 2. Decisions
 Propose decisions one at a time, with reasoning, and get approval. Each approved decision is written to `docs/decisions/NNN-topic.md` (template: `docs/decisions/000-template.md`).
