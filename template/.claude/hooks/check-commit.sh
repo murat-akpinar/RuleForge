@@ -41,4 +41,25 @@ if ! printf '%s' "$title" | grep -qE '^(feat|fix|docs|chore|refactor|test|perf)(
   exit 2
 fi
 
+# Review gate: a commit that changes behaviour needs a review newer than every
+# changed source file. The review step ends with `touch .reviewed`.
+case "$title" in feat*|fix*|refactor*|perf*) ;; *) exit 0 ;; esac
+cd "${CLAUDE_PROJECT_DIR:-.}" 2>/dev/null || exit 0
+git rev-parse -q --verify HEAD >/dev/null 2>&1 || exit 0
+
+marker=.reviewed
+stale=$( { git -c core.quotePath=false diff --name-only HEAD; git -c core.quotePath=false ls-files --others --exclude-standard; } 2>/dev/null \
+  | sort -u \
+  | grep -vE '^(docs/|\.claude/|tmp/|\.reviewed$)|\.md$' \
+  | while IFS= read -r f; do
+      [ -f "$f" ] || continue
+      if [ ! -f "$marker" ] || [ "$f" -nt "$marker" ]; then printf '%s\n' "$f"; fi
+    done | head -n 5)
+
+if [ -n "$stale" ]; then
+  echo "Blocked: these files changed after the last review (or there was none): $(printf '%s' "$stale" | tr '\n' ' ')" >&2
+  echo "Run the review step of the Workflow in CLAUDE.md over the box's diff, then \`touch $marker\` as its own command and commit again. A touch inside the commit command runs after this check, so it doesn't count; touching without reviewing defeats the check." >&2
+  exit 2
+fi
+
 exit 0

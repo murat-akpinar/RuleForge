@@ -1,0 +1,68 @@
+#!/usr/bin/env bash
+# Feeds tool-call JSON to the template's hooks the way Claude Code does (stdin)
+# and checks the exit code and output. Runs in a throwaway git repo.
+#   bash tests/hooks.sh
+set -u
+hooks="$(cd "$(dirname "$0")/../template/.claude/hooks" && pwd)"
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+cd "$work" || exit 1
+git init -q . && git config user.name t && git config user.email t@t
+mkdir -p .claude src docs
+echo 'x = 1' > src/app.py && echo '# d' > docs/a.md
+git add -A && git commit -qm "chore: start"
+export CLAUDE_PROJECT_DIR="$work"
+
+pass=0 fail=0
+check() { # name, expected (block|allow|ask), hook, json
+  out=$(printf '%s' "$4" | bash "$hooks/$3" 2>&1); code=$?
+  got=allow
+  [ $code -eq 2 ] && got=block
+  printf '%s' "$out" | grep -q '"permissionDecision":"ask"' && got=ask
+  if [ "$got" = "$2" ]; then pass=$((pass+1)); else fail=$((fail+1)); echo "FAIL: $1 (expected $2, got $got, exit $code)"; echo "  $out"; fi
+}
+bash_call() { printf '{"tool_name":"Bash","tool_input":{"command":"%s"}}' "$1"; }
+edit_call() { printf '{"tool_name":"Edit","tool_input":{"file_path":"%s","old_string":"%s","new_string":"%s"}}' "$1" "$2" "$3"; }
+write_call() { printf '{"tool_name":"Write","tool_input":{"file_path":"%s","content":"%s"}}' "$1" "$2"; }
+
+# --- check-commit.sh: title and attribution (existing behaviour) ---
+check "bad title" block check-commit.sh "$(bash_call 'git commit -m \"added stuff\"')"
+check "attribution" block check-commit.sh "$(bash_call 'git commit -m \"docs: x\\n\\nCo-Authored-By: Claude <noreply@anthropic.com>\"')"
+check "not a commit" allow check-commit.sh "$(bash_call 'git status')"
+
+# --- check-commit.sh: review gate ---
+echo 'x = 2' > src/app.py
+check "feat, source changed, no review" block check-commit.sh "$(bash_call 'git commit -m \"feat: x\"')"
+check "docs commit is not gated" allow check-commit.sh "$(bash_call 'git commit -m \"docs: x\"')"
+check "chore commit is not gated" allow check-commit.sh "$(bash_call 'git commit -m \"chore: x\"')"
+check "touch inside the commit command" block check-commit.sh "$(bash_call 'touch .reviewed && git commit -m \"feat: x\"')"
+sleep 1; touch .reviewed
+check "feat after review" allow check-commit.sh "$(bash_call 'git commit -m \"feat: x\"')"
+check "scoped fix after review" allow check-commit.sh "$(bash_call 'git commit -m \"fix(api): x\"')"
+sleep 1; echo 'x = 3' > src/app.py
+check "source edited after review" block check-commit.sh "$(bash_call 'git commit -m \"fix: x\"')"
+sleep 1; touch .reviewed; sleep 1; echo 'y = 1' > src/new.py
+check "new untracked file after review" block check-commit.sh "$(bash_call 'git add -A && git commit -m \"refactor: x\"')"
+rm src/new.py; sleep 1; touch .reviewed; sleep 1; echo '# e' >> docs/a.md
+check "only docs changed after review" allow check-commit.sh "$(bash_call 'git commit -m \"perf: x\"')"
+
+# --- guard-checks.sh: configs ---
+echo '[lint]' > ruff.toml; echo '{}' > tsconfig.json
+printf '[package]\nname = "a"\n\n[lints.clippy]\nall = "deny"\n' > Cargo.toml
+check "edit existing ruff.toml" ask guard-checks.sh "$(edit_call "$work/ruff.toml" '[lint]' '[lint]\nignore = [\"E501\"]')"
+check "edit existing tsconfig" ask guard-checks.sh "$(edit_call "$work/tsconfig.json" '{}' '{\"strict\": false}')"
+check "create new eslint config" allow guard-checks.sh "$(write_call "$work/eslint.config.js" 'export default []')"
+check "Cargo.toml lints section" ask guard-checks.sh "$(edit_call "$work/Cargo.toml" '[lints.clippy]\nall = \"deny\"' '[lints.clippy]\nall = \"warn\"')"
+check "Cargo.toml dependency edit" allow guard-checks.sh "$(edit_call "$work/Cargo.toml" 'name = \"a\"' 'name = \"b\"')"
+check "Windows path" ask guard-checks.sh "$(edit_call "$(cygpath -w "$work/ruff.toml" 2>/dev/null | sed 's/\\/\\\\/g' || echo "$work/ruff.toml")" '[lint]' '[lint]\nx = 1')"
+
+# --- guard-checks.sh: suppressions ---
+check "add noqa" ask guard-checks.sh "$(edit_call "$work/src/app.py" 'x = 3' 'x = 3  # noqa: E501')"
+check "add rust allow" ask guard-checks.sh "$(edit_call "$work/src/lib.rs" 'fn a() {}' '#[allow(dead_code)]\nfn a() {}')"
+check "add eslint-disable via Write" ask guard-checks.sh "$(write_call "$work/src/new.ts" '// eslint-disable-next-line\nconst a: any = 1')"
+check "keep an existing noqa" allow guard-checks.sh "$(edit_call "$work/src/app.py" 'x = 3  # noqa\ny = 1' 'x = 3  # noqa\ny = 2')"
+check "plain edit" allow guard-checks.sh "$(edit_call "$work/src/app.py" 'x = 3' 'x = 4')"
+check "Read tool is ignored" allow guard-checks.sh '{"tool_name":"Read","tool_input":{"file_path":"ruff.toml"}}'
+
+echo "hooks: $pass passed, $fail failed"
+[ "$fail" -eq 0 ]

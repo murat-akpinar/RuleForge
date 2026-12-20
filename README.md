@@ -41,11 +41,14 @@ No application code is written at this stage. Even bringing the containers up is
 | `CLAUDE.md` | Project rules loaded every session: language, workflow, agents, commit protocol, limits |
 | `.claude/settings.json` | Turns off Claude attribution, blocks or gates dangerous commands; Sonnet main model, Opus advisor |
 | `.claude/hooks/session-context.sh` | At session start and after `/clear` or `/compact`, tells Claude the current phase, box and uncommitted changes |
-| `.claude/hooks/check-commit.sh` | Blocks a `git commit` with Claude attribution or a non-Conventional title, before it runs |
+| `.claude/hooks/check-commit.sh` | Blocks a `git commit` with Claude attribution or a non-Conventional title, before it runs; also a `feat`/`fix`/`refactor`/`perf` commit whose source changed after the box's review |
+| `.claude/hooks/guard-checks.sh` | Asks you before Claude changes an existing lint, format or type-check config, or adds a lint suppression (`# noqa`, `#[allow(`, `eslint-disable`…), so a check isn't weakened to make it pass |
 | `.claude/hooks/format-file.sh` | Formats each file right after Claude edits it, using the formatter chosen at setup |
 | `.claude/rules/docker.md` | Loaded only when Dockerfile / compose / nginx files are touched |
 | `.claude/rules/security.md` | Loaded only when source files are touched: OWASP, logging, the browser as hostile ground (F12), token and API key lifetimes, multi-instance sessions, SonarQube |
 | `.claude/rules/reliability.md` | Loaded with source files: timeouts on outbound calls, pagination limits, idempotency keys |
+| `.claude/rules/testing.md` | Loaded with source files: a valid failing test before the code, edge paths, parity with a reference tool, exit paths |
+| `.claude/rules/state.md` | Loaded with source files: which transitions reset a state field, stale background work, selection by identity |
 | `.claude/rules/database.md` | Loaded with migration, model and SQL files: never edit an applied migration, backward-compatible steps, N+1, backups |
 | `.claude/skills/project-setup/` | The setup flow that runs the decision phase |
 | `.claude/agents/` | Subagents with their own model and effort level (below) |
@@ -58,8 +61,8 @@ No application code is written at this stage. Even bringing the containers up is
 
 ## Working rhythm
 
-- **Box loop:** one box → verify (build, acceptance criteria, tests, lint) → `[x]` → update `MAP.md` → single commit with CHANGELOG → push → status summary → `/clear`.
-- **Phase closure:** the last box of every phase is the security and test closure. Coverage, dependency scan, image scan and secret-leak check must pass before the next phase.
+- **Box loop:** one box → failing test first when behaviour changes → verify (build, acceptance criteria, tests, lint) → review of the diff, findings reproduced by a test → `[x]` → update `MAP.md` → single commit with CHANGELOG → push → status summary → `/clear`.
+- **Phase closure:** the last box of every phase is the security and test closure. Coverage, dependency scan, image scan and secret-leak check must pass before the next phase. The closure also reviews the whole phase diff, and a kind of finding seen twice becomes a proposal for a mechanism (a lint setting, a type, a hook) instead of another rule line.
 - **Docker:** only nginx publishes a port to the host; all traffic goes through it. Pinned image versions, multi-stage builds, non-root users, a healthcheck on every service.
 - **Identity:** commits go out under your git identity only. No `Co-Authored-By`, `Generated with Claude` or `Claude-Session` lines. The `check-commit.sh` hook enforces this on every commit, not only when the model remembers the rule.
 - **Code:** functional and without duplication. Feature blocks are marked with `--- START FEATURE: <name> ---`, and `MAP.md` refers to these names. Few comments, only when the "why" isn't obvious; important feature blocks get up to 3 lines under the marker. A `TODO` may stay in code; the phase closure lists them and each is done or becomes a box.

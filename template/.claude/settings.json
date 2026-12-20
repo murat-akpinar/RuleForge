@@ -28,6 +28,15 @@
             "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/check-commit.sh\""
           }
         ]
+      },
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/guard-checks.sh\""
+          }
+        ]
       }
     ],
     "PostToolUse": [

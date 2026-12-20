@@ -46,7 +46,7 @@ Each container lives in its own directory with its own Dockerfile (`backend/`, `
   // --- END FEATURE: user-login ---
   ```
 - `// TODO: <note>` is allowed where something must be revisited. The phase closure lists them with grep; each is either done or turned into a box.
-- Detailed rules: `.claude/rules/security.md` (security, logging, browser, sessions, SonarQube), `.claude/rules/reliability.md` (timeouts, pagination, idempotency), `.claude/rules/database.md` (migrations, queries, backups), `.claude/rules/docker.md`.
+- Detailed rules: `.claude/rules/security.md` (security, logging, browser, sessions, SonarQube), `.claude/rules/reliability.md` (timeouts, pagination, idempotency), `.claude/rules/testing.md` (red first, edge paths), `.claude/rules/state.md` (resetting state, stale background work), `.claude/rules/database.md` (migrations, queries, backups), `.claude/rules/docker.md`.
 
 ## Facts, not guesses
 - Don't describe what a file, function or config contains without having read it in this session; cite `file:line`.
@@ -69,12 +69,13 @@ Defined in `.claude/agents/`. Do targeted lookups (a known file, a known symbol,
 - `security-reviewer`: after changing authentication, authorization, session, token, payment or secret-handling code, before the commit; and once at phase closure over the whole phase, which also covers personal data and deletion. Pass it the changed and new files (`git status --porcelain`).
 
 ## Workflow (for every box)
-1. Take one box and do only that. If you notice an out-of-scope need, don't do it; list it as "suggested" in the summary.
-2. Verify: build works, acceptance criteria met, `test-runner` reports exit 0 for tests, format and lint. If any one fails, no commit. Never weaken, skip or delete a test to make it pass; if the test itself is wrong, say why and ask me.
-3. Mark the box `[x]`, update `docs/MAP.md`. Check:
+1. Take one box and do only that. If you notice an out-of-scope need, don't do it; list it as "suggested" in the summary. A box that changes behaviour starts with a failing test (`.claude/rules/testing.md`).
+2. Verify: build works, acceptance criteria met, `test-runner` reports exit 0 for tests, format and lint. If any one fails, no commit. Never weaken, skip or delete a test to make it pass; if the test itself is wrong, say why and ask me. The same goes for checks: a lint config change or a new suppression (`# noqa`, `#[allow(`, `eslint-disable`) needs my approval, which `guard-checks.sh` asks for; fix the code instead.
+3. Review, once verify passes and only for a box that changes source: run the `code-review` skill over the box's diff. Reproduce each finding with a failing test before changing code (`testing.md`), fix the real ones, verify again, then run `touch .reviewed` as its own command. `check-commit.sh` blocks a `feat`/`fix`/`refactor`/`perf` commit while a changed source file is newer than that file.
+4. Mark the box `[x]`, update `docs/MAP.md`. Check:
    `grep -rn "START FEATURE:" --exclude-dir=.git --exclude-dir=.claude --exclude-dir=tmp --exclude-dir=node_modules --exclude-dir=docs --exclude=CLAUDE.md --exclude=CHANGELOG.md .`
    every name in the output must appear in MAP.
-4. Commit and push:
+5. Commit and push. A `fix` commit gets a one-line body with the cause (`-m "fix: …" -m "Cause: …"`), so the history says why, not only what:
    ```
    git add -A
    git cliff --with-commit "feat: short description" -o CHANGELOG.md
@@ -82,9 +83,9 @@ Defined in `.claude/agents/`. Do targeted lookups (a known file, a known symbol,
    git commit -m "feat: short description"
    git push
    ```
-5. Identity: my git identity only. No `Co-Authored-By`, `Generated with Claude` or `Claude-Session` lines. The `.claude/hooks/check-commit.sh` hook blocks such commits and non-Conventional titles; if it blocks, fix the message, don't work around the hook.
-6. If push fails, don't try force; report the error.
-7. Summary in this format:
+6. Identity: my git identity only. No `Co-Authored-By`, `Generated with Claude` or `Claude-Session` lines. The `.claude/hooks/check-commit.sh` hook blocks such commits and non-Conventional titles; if it blocks, fix the message, don't work around the hook.
+7. If push fails, don't try force; report the error.
+8. Summary in this format:
    ```
    **Done:** ...
    **Changed files:** ...
@@ -97,6 +98,12 @@ Defined in `.claude/agents/`. Do targeted lookups (a known file, a known symbol,
 
 ## End of phase
 The last box of every phase is the security and test closure; it cannot be skipped, and the next phase does not start before it passes. Its commit title is `chore: close phase N`; the next closure's scans start at that commit. No tag is created at a phase end.
+
+Besides its gates, the closure re-checks the phase's work (`r` = the previous `chore: close phase` commit, or the root):
+- `code-review` over `git diff $r..HEAD`; real findings are fixed or turned into boxes before the closure commit.
+- Recurring kinds: group this phase's findings and `fix` commits (`git log $r..HEAD --grep='^fix' --format='%s%n%b'`) by kind. A kind seen twice gets a mechanism proposal, not another rule line: a lint setting (function length, a banned call), a type that makes the wrong value unrepresentable, a shared test helper or a hook. I decide; don't add it yourself.
+- Lessons that would help other projects: if `CLAUDE.local.md` names a notes folder, offer them as notes there.
+- The summary lists what was re-checked and what was not.
 
 ## Release
 Only when I say the project is complete, or ask for a release; never on your own, and never in an unattended run. The version is never made up:

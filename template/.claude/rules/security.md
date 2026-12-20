@@ -26,6 +26,7 @@ Source: OWASP Top 10 and the SonarQube "Sonar way" rule set. Followed while writ
 - External input is validated server-side against a schema: type, length, range, format, allowed values. Client-side validation is not a security control.
 - SQL is written only with parameterized queries. String concatenation is forbidden; with an ORM, raw SQL is parameterized too.
 - When running shell commands, don't use a shell; pass an argument array. User data is never embedded in a command line.
+- Text from outside the program (API responses, files, other services) that is shown on screen, in a terminal or in logs is cleaned of control characters and length-capped once, where it enters: one function or type that every caller goes through, not a strip at each place it's used.
 - HTML output is produced with the template engine's auto-escaping. `innerHTML` and `dangerouslySetInnerHTML` are not used.
 - File uploads: type is validated by magic bytes, a random name is assigned, stored outside the webroot, size is limited.
 - If an outbound request URL is derived from user input, an allowlist of domains is enforced (SSRF).
@@ -65,6 +66,7 @@ Source: OWASP Top 10 and the SonarQube "Sonar way" rule set. Followed while writ
 - Function ≤ 50 lines, ≤ 5 parameters, ≤ 3 levels of nested blocks.
 - Duplication ≤ 3%. If the same block is about to be written a third time, extract a shared function and list it under `docs/MAP.md` → Shared helpers.
 - No empty `catch`. An error is either handled or re-raised with context; never swallowed to return `null`.
+- No fallback that hides a failure (`.catch(() => [])`, a default value on error, `unwrap_or_default` on an I/O result): the caller or the user can still tell it failed, and the log has the cause.
 - No dead code or commented-out code is committed; history is already in git.
 - No magic numbers or strings; use named constants.
 - No `any`, implicit types or type coercion. Public functions have explicit return types.

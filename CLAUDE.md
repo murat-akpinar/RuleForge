@@ -15,6 +15,7 @@ for f in glob.glob('template/.claude/**/*.md', recursive=True):
     m = re.match(r'^---\n(.*?)\n---\n', pathlib.Path(f).read_text(), re.S)
     if m: yaml.safe_load(m.group(1))"
 ```
+Hook değiştiyse `bash tests/hooks.sh` çalıştır; yeni davranış için oraya bir `check` satırı ekle. Hook'un gerçek CLI'da tetiklendiğini görmek için geçici bir depoda `claude -p --model haiku` ile dene: Claude Code `.claude/` altına yazmayı ayrıca onaya bağlar, birim testi bunu göstermez.
 `cliff.toml` değiştiyse geçici bir depoda birkaç commit atıp `git cliff --with-commit "feat: x" -o CHANGELOG.md` çıktısına bak.
 
 ## Dil

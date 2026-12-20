@@ -6,3 +6,6 @@ tmp/
 # personal, not shared
 CLAUDE.local.md
 .claude/settings.local.json
+
+# review marker of the current box (check-commit.sh)
+.reviewed
