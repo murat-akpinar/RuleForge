@@ -7,7 +7,7 @@ Karar: kişisel not klasörü (`~/GIT/kitabe`) şablonda değil `~/.claude/` alt
 Sıra:
 - [ ] `~/.claude/` altına `notes-context.sh` hook'u, `additionalDirectories` ve CLAUDE.md'ye kullanma kuralı
 - [ ] Hook'u sahte prompt'la sına (eşleşen + eşleşmeyen prompt)
-- [ ] RuleForge'dan not klasörü commit'lerini geri al: `528f4db`, `a245182`, `d3631aa`, `3fed397` (`daff8e5` kalır). Tek `revert:` commit'i, Türkçe başlık, AI attribution yok
+- [ ] RuleForge'dan not klasörü commit'lerini geri al: `528f4db`, `a245182`, `d3631aa`, `5989ae1` (`daff8e5` kalır). Tek `revert:` commit'i, Türkçe başlık, AI attribution yok
 
 ### Açık risk 1: etiket eşleşmesinde yanlış pozitif (önemli)
 "test", "hook", "kural" gibi yaygın kelimeler her prompt'ta not çekebilir.

@@ -54,7 +54,10 @@ check "edit existing tsconfig" ask guard-checks.sh "$(edit_call "$work/tsconfig.
 check "create new eslint config" allow guard-checks.sh "$(write_call "$work/eslint.config.js" 'export default []')"
 check "Cargo.toml lints section" ask guard-checks.sh "$(edit_call "$work/Cargo.toml" '[lints.clippy]\nall = \"deny\"' '[lints.clippy]\nall = \"warn\"')"
 check "Cargo.toml dependency edit" allow guard-checks.sh "$(edit_call "$work/Cargo.toml" 'name = \"a\"' 'name = \"b\"')"
-check "Windows path" ask guard-checks.sh "$(edit_call "$(cygpath -w "$work/ruff.toml" 2>/dev/null | sed 's/\\/\\\\/g' || echo "$work/ruff.toml")" '[lint]' '[lint]\nx = 1')"
+# cygpath only exists in Git Bash/MSYS; elsewhere a backslash path is not a file.
+if winpath=$(cygpath -w "$work/ruff.toml" 2>/dev/null); then
+  check "Windows path" ask guard-checks.sh "$(edit_call "${winpath//\\/\\\\}" '[lint]' '[lint]\nx = 1')"
+fi
 
 # --- guard-checks.sh: suppressions ---
 check "add noqa" ask guard-checks.sh "$(edit_call "$work/src/app.py" 'x = 3' 'x = 3  # noqa: E501')"
