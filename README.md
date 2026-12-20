@@ -61,7 +61,7 @@ No application code is written at this stage. Even bringing the containers up is
 
 ## Working rhythm
 
-- **Box loop:** one box → failing test first when behaviour changes → verify (build, acceptance criteria, tests, lint) → review of the diff, findings reproduced by a test → `[x]` → update `MAP.md` → single commit with CHANGELOG → push → status summary → `/clear`.
+- **Box loop:** one box → failing test first when behaviour changes → verify (build, acceptance criteria, tests, lint) → review of the diff, findings reproduced by a test → `[x]` → update `MAP.md` → single commit with CHANGELOG → push → status summary → `/clear`. If the same check is still red after two fixes, Claude stops and reports instead of trying for hours.
 - **Phase closure:** the last box of every phase is the security and test closure. Coverage, dependency scan, image scan and secret-leak check must pass before the next phase. The closure also reviews the whole phase diff, and a kind of finding seen twice becomes a proposal for a mechanism (a lint setting, a type, a hook) instead of another rule line.
 - **Docker:** only nginx publishes a port to the host; all traffic goes through it. Pinned image versions, multi-stage builds, non-root users, a healthcheck on every service.
 - **Identity:** commits go out under your git identity only. No `Co-Authored-By`, `Generated with Claude` or `Claude-Session` lines. The `check-commit.sh` hook enforces this on every commit, not only when the model remembers the rule.
@@ -76,7 +76,7 @@ Kitchen logic: you don't send the head chef to chop carrots. The expensive model
 | Who | Model / effort | What it does | When it runs |
 |---|---|---|---|
 | Main session | Sonnet / medium | Talks to you, writes the code | `settings.json` → `"model": "sonnet"`, `"effortLevel": "medium"` |
-| Advisor | Opus | Consulted at three moments: before an approach the box doesn't spell out, when the same error returns, before the box commit | `"advisorModel": "opus"` |
+| Advisor | Opus | Consulted at two moments: before an approach the box doesn't spell out, and when the same error returns | `"advisorModel": "opus"` |
 | `Explore` | Haiku / medium, ≤ 12 turns, no CLAUDE.md | Open-ended search across many files or web docs; read-only | Only when the location is unknown; the main session does targeted lookups itself. Replaces the built-in Explore, which runs on a larger model (Opus on subscription and Console accounts) |
 | `architect` | Opus / high, ≤ 20 turns | Writes the todo.md draft and phase plans; read-only | Setup step 4, a new phase, or a box too big for one commit. Not every box: todo.md is already the plan |
 | `plan-reviewer` | Sonnet / medium, ≤ 8 turns, no CLAUDE.md | Checks a plan against a fixed checklist: scope, decisions, box size, `Uses`/`Produces`, phase closure | Every plan architect produces; one revision round, then you decide |

@@ -61,7 +61,7 @@ Uygulama kodu bu aşamada yazılmaz. Container'ları ayağa kaldırmak bile `doc
 
 ## Çalışma düzeni
 
-- **Kutucuk döngüsü:** tek kutucuk → davranış değişiyorsa önce kırmızı test → doğrula (build, kabul kriteri, test, lint) → diff'in review'ı, bulgular testle yeniden üretilir → `[x]` → `MAP.md` güncelle → CHANGELOG ile tek commit → push → durum özeti → `/clear`.
+- **Kutucuk döngüsü:** tek kutucuk → davranış değişiyorsa önce kırmızı test → doğrula (build, kabul kriteri, test, lint) → diff'in review'ı, bulgular testle yeniden üretilir → `[x]` → `MAP.md` güncelle → CHANGELOG ile tek commit → push → durum özeti → `/clear`. Aynı kontrol iki düzeltmeden sonra hâlâ kırmızıysa Claude saatlerce denemek yerine durur ve rapor eder.
 - **Faz kapanışı:** her fazın son kutucuğu güvenlik ve test kapanışıdır. Test kapsaması (coverage), bağımlılık taraması, imaj taraması, sır sızıntısı kontrolü geçmeden sonraki faza geçilmez. Kapanış ayrıca fazın tüm diff'ini review eder; iki kez görülen bir bulgu türü, yeni bir kural satırı yerine bir mekanizma önerisine (lint ayarı, tip, hook) dönüşür.
 - **Docker:** host'a yalnızca nginx port açar, tüm trafik oradan geçer. Sabit imaj sürümü, multi-stage build, root olmayan kullanıcı, her serviste healthcheck.
 - **Kimlik:** commit'ler yalnızca senin git kimliğinle atılır. `Co-Authored-By`, `Generated with Claude` ve `Claude-Session` satırları çıkmaz. `check-commit.sh` hook'u bunu her commit'te zorlar; modelin kuralı hatırlamasına bırakılmaz.
@@ -76,7 +76,7 @@ Mutfak mantığı: baş şefi havuç doğramaya göndermezsin. Pahalı model kı
 | Kim | Model / efor | Ne yapar | Nasıl devreye girer |
 |---|---|---|---|
 | Ana oturum | Sonnet / medium | Seninle konuşur, kodu yazar | `settings.json` → `"model": "sonnet"`, `"effortLevel": "medium"` |
-| Danışman | Opus | Üç anda danışılır: kutucuğun belirtmediği bir yaklaşımdan önce, aynı hata tekrar edince, kutucuk commit'inden önce | `"advisorModel": "opus"` |
+| Danışman | Opus | İki anda danışılır: kutucuğun belirtmediği bir yaklaşımdan önce ve aynı hata tekrar edince | `"advisorModel": "opus"` |
 | `Explore` | Haiku / medium, ≤ 12 tur, CLAUDE.md'siz | Birçok dosyada veya web dokümanında açık uçlu arama; salt okunur | Yalnızca yer bilinmiyorsa; hedefli aramaları ana oturum kendisi yapar. Hazır Explore ajanının yerine geçer; o daha büyük bir modelde çalışır (abonelik ve Console hesaplarında Opus) |
 | `architect` | Opus / high, ≤ 20 tur | todo.md taslağını ve faz planlarını yazar; salt okunur | Kurulumun 4. adımı, yeni faz veya tek commit'e sığmayan kutucuk. Her kutucukta değil: plan zaten todo.md |
 | `plan-reviewer` | Sonnet / medium, ≤ 8 tur, CLAUDE.md'siz | Planı sabit bir listeye göre denetler: kapsam, kararlar, kutucuk boyutu, `Uses`/`Produces`, faz kapanışı | architect her plan ürettiğinde; bir düzeltme turu, sonra sen karar verirsin |

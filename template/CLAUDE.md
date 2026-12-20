@@ -62,7 +62,7 @@ Three sections: **Directories**, **Feature index**, **Shared helpers**. Updated 
 
 ## Agents
 Defined in `.claude/agents/`. Do targeted lookups (a known file, a known symbol, one grep) yourself; every spawn costs time and tokens. Implementation is never delegated. Each box's `Agents:` line is the minimum that runs for it; the triggers below still apply when the work turns out to touch more: `∥` means spawn them in one message, `→` means in that order; a `model/effort` written after an agent overrides its default for that call.
-- Advisor (when the advisor tool is available and you are not on Opus): consult it at exactly three moments: before you choose an approach the box doesn't spell out; when the same error comes back after your first fix, before the second attempt; and before the box commit, after the box's agents pass. Not otherwise.
+- Advisor (when the advisor tool is available and you are not on Opus): consult it at exactly two moments: before you choose an approach the box doesn't spell out; and when the same error comes back after your first fix, before the second attempt. Not otherwise; the review in step 3 covers the box before its commit.
 - `Explore`: open-ended searches across many files or web docs, when you don't know where to look. Runs on Haiku.
 - `architect` → `plan-reviewer`: only for the todo.md draft in setup, the boxes of a new phase, or splitting a box that turned out too big for one commit. A normal box is already planned in `docs/todo.md`; don't re-plan it. If plan-reviewer returns FIX, send the findings back to architect once; if the revision still fails, show me both.
 - `test-runner`: before every box commit (the setup skeleton commit has no tests yet). The result is the exit codes it reports: any non-zero means no commit.
@@ -71,6 +71,7 @@ Defined in `.claude/agents/`. Do targeted lookups (a known file, a known symbol,
 ## Workflow (for every box)
 1. Take one box and do only that. If you notice an out-of-scope need, don't do it; list it as "suggested" in the summary. A box that changes behaviour starts with a failing test (`.claude/rules/testing.md`).
 2. Verify: build works, acceptance criteria met, `test-runner` reports exit 0 for tests, format and lint. If any one fails, no commit. Never weaken, skip or delete a test to make it pass; if the test itself is wrong, say why and ask me. The same goes for checks: a lint config change or a new suppression (`# noqa`, `#[allow(`, `eslint-disable`) needs my approval, which `guard-checks.sh` asks for; fix the code instead.
+   If the same acceptance criterion or test is still red after two fixes, stop: tell me what you tried, what you don't know yet, and how you would split the box. Don't start a third attempt on your own.
 3. Review, once verify passes and only for a box that changes source: run the `code-review` skill over the box's diff. Reproduce each finding with a failing test before changing code (`testing.md`), fix the real ones, verify again, then run `touch .reviewed` as its own command. `check-commit.sh` blocks a `feat`/`fix`/`refactor`/`perf` commit while a changed source file is newer than that file.
 4. Mark the box `[x]`, update `docs/MAP.md`. Check:
    `grep -rn "START FEATURE:" --exclude-dir=.git --exclude-dir=.claude --exclude-dir=tmp --exclude-dir=node_modules --exclude-dir=docs --exclude=CLAUDE.md --exclude=CHANGELOG.md .`
