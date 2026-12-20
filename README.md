@@ -41,8 +41,10 @@ No application code is written at this stage. Even bringing the containers up is
 | `CLAUDE.md` | Project rules loaded every session: language, workflow, agents, commit protocol, limits |
 | `.claude/settings.json` | Turns off Claude attribution, blocks or gates dangerous commands; Sonnet main model, Opus advisor |
 | `.claude/hooks/session-context.sh` | At session start and after `/clear` or `/compact`, tells Claude the current phase, box and uncommitted changes |
-| `.claude/hooks/check-commit.sh` | Blocks a `git commit` with Claude attribution or a non-Conventional title, before it runs; also a `feat`/`fix`/`refactor`/`perf` commit whose source changed after the box's review |
-| `.claude/hooks/guard-checks.sh` | Asks you before Claude changes an existing lint, format or type-check config, or adds a lint suppression (`# noqa`, `#[allow(`, `eslint-disable`…), so a check isn't weakened to make it pass |
+| `.claude/hooks/check-commit.sh` | Blocks a `git commit` with Claude attribution or a non-Conventional title, before it runs; also a `feat`/`fix`/`refactor`/`perf` commit whose source changed after the box's review. Asks you when the changes look like they hold a secret (password, token, API key), at every commit instead of only at phase closure |
+| `.claude/hooks/guard-checks.sh` | Asks you before Claude changes an existing lint, format or type-check config, or adds a lint suppression (`# noqa`, `#[allow(`, `eslint-disable`…), so a check isn't weakened to make it pass. Covers shell writes too (`sed -i`, `>>`, `Set-Content`) |
+| `.claude/hooks/verify-on-stop.sh` | When Claude tries to finish a turn with uncommitted source changes, runs the Test command from `CLAUDE.md`; if it fails, Claude has to keep working. Blocks once, so a box that stays red ends in a report instead of a loop |
+| `.claude/hooks/pre-compact.sh` | Before a compaction, tells the summary to keep the current box, its red checks and every fix already tried, so the two-fix limit still counts after `/compact` |
 | `.claude/hooks/format-file.sh` | Formats each file right after Claude edits it, using the formatter chosen at setup |
 | `.claude/rules/docker.md` | Loaded only when Dockerfile / compose / nginx files are touched |
 | `.claude/rules/security.md` | Loaded only when source files are touched: OWASP, logging, the browser as hostile ground (F12), token and API key lifetimes, multi-instance sessions, SonarQube |

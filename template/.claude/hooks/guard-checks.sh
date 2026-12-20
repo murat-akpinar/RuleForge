@@ -1,10 +1,13 @@
 #!/usr/bin/env bash
-# PreToolUse hook on Edit|Write: asks the user before a check is weakened, the
-# shortcut a model takes under pressure instead of fixing the code. Two cases:
+# PreToolUse hook on Edit|Write|Bash|PowerShell: asks the user before a check
+# is weakened, the shortcut a model takes under pressure instead of fixing the
+# code. Two cases:
 #   - an existing lint, format or type-check config file is changed;
 #   - an edit adds a lint suppression (#[allow(, eslint-disable, # noqa ...).
-# Creating a config from scratch is not asked about. Works on the raw JSON with
-# grep/sed, no jq (Git Bash on Windows). Prints an "ask" decision or nothing.
+# Creating a config from scratch is not asked about. A shell command is asked
+# about when it writes (sed -i, >, >>, tee, Set-Content...) and names such a
+# config or carries a suppression. Works on the raw JSON with grep/sed, no jq
+# (Git Bash on Windows). Prints an "ask" decision or nothing.
 
 input=$(cat | tr -d '\r\n')
 
@@ -17,8 +20,37 @@ ask() {
   exit 0
 }
 
+# Dedicated lint, format and type-check configs (file name, whole match).
+configs='\.eslintrc(\..*)?|eslint\.config\..*|\.prettierrc(\..*)?|prettier\.config\..*|biome\.jsonc?|\.stylelintrc(\..*)?|stylelint\.config\..*|\.markdownlint.*|tsconfig.*\.json|ruff\.toml|\.ruff\.toml|\.flake8|\.?mypy\.ini|\.?pylintrc|\.?clippy\.toml|\.?rustfmt\.toml|deny\.toml|\.golangci\.(yml|yaml|toml)|\.rubocop\.yml|phpstan\.neon(\.dist)?|\.editorconfig|\.shellcheckrc|sonar-project\.properties|\.pre-commit-config\.yaml'
+manifests='pyproject\.toml|setup\.cfg|tox\.ini|Cargo\.toml|package\.json'
+lint_sections='\[tool\.(ruff|mypy|pylint|black|isort|pyright|coverage)|\[(workspace\.)?lints|"eslintConfig"|"prettier"[[:space:]]*:|"jest"[[:space:]]*:[^}]*coverageThreshold'
+suppress='#!?\[(allow|expect)\(|eslint-disable|@ts-(ignore|nocheck|expect-error)|#[[:space:]]*noqa|#[[:space:]]*type:[[:space:]]*ignore|pylint:[[:space:]]*disable|//[[:space:]]*nolint|@SuppressWarnings|#pragma warning disable|NOSONAR|@phpstan-ignore|rubocop:disable|#[[:space:]]*nosec|biome-ignore'
+
 tool=$(field tool_name)
-case "$tool" in Edit|Write) ;; *) exit 0 ;; esac
+case "$tool" in
+  Edit|Write) ;;
+  Bash|PowerShell)
+    cmd=$(field command)
+    writes='sed[[:space:]]+(-[a-zA-Z]*i|--in-place)|perl[[:space:]]+-[a-zA-Z]*i|(^|[^0-9&>])>>?[[:space:]]*[^&[:space:]]|(^|[[:space:]|])tee[[:space:]]|Set-Content|Add-Content|Out-File|(^|[[:space:];&|])(mv|cp|Copy-Item|Move-Item)[[:space:]]'
+    printf '%s' "$cmd" | grep -qE "$writes" || exit 0
+    # The config is the target of a redirect or tee, or is named in a command
+    # that edits files in place.
+    name_re="(^|[[:space:]/\\\"'])($configs)([[:space:]\\\"';|&]|$)"
+    inplace='sed[[:space:]]+(-[a-zA-Z]*i|--in-place)|perl[[:space:]]+-[a-zA-Z]*i|Set-Content|Add-Content|Out-File|(^|[[:space:];&|])(mv|cp|Copy-Item|Move-Item)[[:space:]]'
+    if printf '%s' "$cmd" | grep -qE "(>>?|tee([[:space:]]+-a)?)[[:space:]]*[\\\"']*([^[:space:]\\\"']*/)?($configs)([[:space:]\\\"';|&]|$)" ||
+       { printf '%s' "$cmd" | grep -qE "$inplace" && printf '%s' "$cmd" | grep -qE "$name_re"; }; then
+      ask "This command writes to a lint, format or type-check config. Changing it can weaken a check instead of fixing the code. Approve only if you asked for this change."
+    fi
+    if printf '%s' "$cmd" | grep -qE "$manifests" && printf '%s' "$cmd" | grep -qE "$lint_sections"; then
+      ask "This command changes lint, type-check or coverage settings in a manifest. Approve only if you asked for this change."
+    fi
+    if printf '%s' "$cmd" | grep -qE "$suppress"; then
+      found=$(printf '%s' "$cmd" | grep -oE "$suppress" | sort -u | tr '\n' ' ')
+      ask "This command writes a lint suppression ($found). Approve only if the warning is wrong here; otherwise fix the code it points at."
+    fi
+    exit 0 ;;
+  *) exit 0 ;;
+esac
 file=$(field file_path | sed 's/\\\\/\\/g')
 [ -n "$file" ] || exit 0
 name=${file##*[/\\]}
@@ -31,21 +63,12 @@ else
   after=$(field content)
 fi
 
-# Dedicated lint, format and type-check configs: any change to an existing one.
-if [ -f "$file" ]; then
-  case "$name" in
-    .eslintrc|.eslintrc.*|eslint.config.*|.prettierrc|.prettierrc.*|prettier.config.*|biome.json|biome.jsonc|\
-    .stylelintrc|.stylelintrc.*|stylelint.config.*|.markdownlint*|tsconfig*.json|\
-    ruff.toml|.ruff.toml|.flake8|mypy.ini|.mypy.ini|.pylintrc|pylintrc|\
-    clippy.toml|.clippy.toml|rustfmt.toml|.rustfmt.toml|deny.toml|\
-    .golangci.yml|.golangci.yaml|.golangci.toml|.rubocop.yml|phpstan.neon|phpstan.neon.dist|\
-    .editorconfig|.shellcheckrc|sonar-project.properties|.pre-commit-config.yaml)
-      ask "$name is a lint, format or type-check config. Changing it can weaken a check instead of fixing the code. Approve only if you asked for this change." ;;
-  esac
+# Any change to an existing dedicated config.
+if [ -f "$file" ] && printf '%s' "$name" | grep -qxE "$configs"; then
+  ask "$name is a lint, format or type-check config. Changing it can weaken a check instead of fixing the code. Approve only if you asked for this change."
 fi
 
 # Shared manifests: only the part that configures the checks.
-lint_sections='\[tool\.(ruff|mypy|pylint|black|isort|pyright|coverage)|\[(workspace\.)?lints|"eslintConfig"|"prettier"[[:space:]]*:|"jest"[[:space:]]*:[^}]*coverageThreshold'
 case "$name" in
   pyproject.toml|setup.cfg|tox.ini|Cargo.toml|package.json)
     if printf '%s\n%s' "$before" "$after" | grep -qE "$lint_sections"; then
@@ -55,7 +78,6 @@ case "$name" in
 esac
 
 # A suppression added by this edit (more of them after than before).
-suppress='#!?\[(allow|expect)\(|eslint-disable|@ts-(ignore|nocheck|expect-error)|#[[:space:]]*noqa|#[[:space:]]*type:[[:space:]]*ignore|pylint:[[:space:]]*disable|//[[:space:]]*nolint|@SuppressWarnings|#pragma warning disable|NOSONAR|@phpstan-ignore|rubocop:disable|#[[:space:]]*nosec|biome-ignore'
 count() { printf '%s' "$1" | grep -oE "$suppress" | wc -l | tr -d ' '; }
 n_before=$(count "$before")
 n_after=$(count "$after")

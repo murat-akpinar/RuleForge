@@ -1,6 +1,6 @@
 ---
 paths:
-  - "**/*.{py,ts,tsx,js,jsx,mjs,go,rs,java,kt,rb,php,cs}"
+  - "**/*.{py,ts,tsx,js,jsx,mjs,go,rs,java,kt,rb,php,cs,swift,dart}"
   - "**/*.{vue,svelte,astro,html}"
   - "**/*.sql"
 ---

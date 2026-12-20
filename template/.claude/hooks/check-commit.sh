@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
 # PreToolUse hook: blocks a git commit whose message carries Claude attribution
-# or whose title is not Conventional Commits. Reads the tool call JSON on stdin.
-# Works on the raw JSON with grep/sed so it needs no jq (Git Bash on Windows).
-# Exit 2 blocks the call and sends stderr back to Claude; exit 0 lets it through.
+# or whose title is not Conventional Commits, and a feat/fix/refactor/perf
+# commit made without a review. Asks the user when the changes look like they
+# carry a secret. Reads the tool call JSON on stdin. Works on the raw JSON with
+# grep/sed so it needs no jq (Git Bash on Windows). Exit 2 blocks the call and
+# sends stderr back to Claude; an "ask" decision on stdout asks the user.
 
 input=$(cat)
 commit_re='git([[:space:]]+-[cC][[:space:]]+[^[:space:]]+)*[[:space:]]+commit'
@@ -13,6 +15,25 @@ if printf '%s' "$input" | grep -qiE 'co-authored-by|generated with \[?claude|cla
   echo "Blocked: the commit message contains Claude attribution (Co-Authored-By / Generated with Claude / Claude-Session). Commits go out under the user's git identity only; remove those lines." >&2
   exit 2
 fi
+
+# Secrets in the changes about to be committed (tracked diff plus new files),
+# the same pattern as the phase closure's history scan. Test fixtures can match
+# too, so this asks instead of blocking; blocks below still win.
+secrets=
+if cd "${CLAUDE_PROJECT_DIR:-.}" 2>/dev/null && git rev-parse --git-dir >/dev/null 2>&1; then
+  secret_re="^\+.*(password|secret|token|api[_-]?key)[a-z_]*[[:space:]]*[:=][[:space:]]*[\"']?[^\$\"'[:space:]<{][^[:space:]]{5,}"
+  secrets=$( { git diff -U0 HEAD -- . ':!.env.example' 2>/dev/null
+               git ls-files -z --others --exclude-standard -- . ':!.env.example' 2>/dev/null | xargs -0 -r grep -Ih '' 2>/dev/null | sed 's/^/+/'
+             } | grep -Ei "$secret_re" | grep -vE 'environ|getenv|process\.env' | cut -c2-80 | head -n 3)
+fi
+finish() {
+  if [ -n "$secrets" ]; then
+    reason="These changes look like they hold a secret: $(printf '%s' "$secrets" | tr '\n' '|' | sed 's/|$//; s/|/ ; /g'). Approve only if it is a fake test value; a real one belongs in .env."
+    reason=$(printf '%s' "$reason" | sed 's/\\/\\\\/g; s/"/\\"/g' | tr -d '\r\t')
+    printf '{"hookSpecificOutput":{"hookEventName":"PreToolUse","permissionDecision":"ask","permissionDecisionReason":"%s"}}\n' "$reason"
+  fi
+  exit 0
+}
 
 # Title: the first line of the message, looked for only after "git ... commit".
 # In the JSON a newline arrives as \n and a double quote as \", so a title runs
@@ -33,8 +54,8 @@ title=$(title_after "$pat_heredoc")
 [ -z "$title" ] && title=$(title_after "$pat_m")
 
 # No inline message (--amend --no-edit, -F file) or a variable: nothing to check.
-[ -z "$title" ] && exit 0
-case "$title" in '$'*) exit 0 ;; esac
+[ -z "$title" ] && finish
+case "$title" in '$'*) finish ;; esac
 
 if ! printf '%s' "$title" | grep -qE '^(feat|fix|docs|chore|refactor|test|perf)(\([a-z0-9._-]+\))?!?: [^[:space:]]'; then
   echo "Blocked: commit title \"$title\" is not Conventional Commits. Use <type>: <description> with type one of feat, fix, docs, chore, refactor, test, perf." >&2
@@ -43,9 +64,9 @@ fi
 
 # Review gate: a commit that changes behaviour needs a review newer than every
 # changed source file. The review step ends with `touch .reviewed`.
-case "$title" in feat*|fix*|refactor*|perf*) ;; *) exit 0 ;; esac
-cd "${CLAUDE_PROJECT_DIR:-.}" 2>/dev/null || exit 0
-git rev-parse -q --verify HEAD >/dev/null 2>&1 || exit 0
+case "$title" in feat*|fix*|refactor*|perf*) ;; *) finish ;; esac
+cd "${CLAUDE_PROJECT_DIR:-.}" 2>/dev/null || finish
+git rev-parse -q --verify HEAD >/dev/null 2>&1 || finish
 
 marker=.reviewed
 stale=$( { git -c core.quotePath=false diff --name-only HEAD; git -c core.quotePath=false ls-files --others --exclude-standard; } 2>/dev/null \
@@ -62,4 +83,4 @@ if [ -n "$stale" ]; then
   exit 2
 fi
 
-exit 0
+finish

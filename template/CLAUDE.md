@@ -28,9 +28,10 @@ tmp/                   source material; kept out of git and images, read-only
 Each container lives in its own directory with its own Dockerfile (`backend/`, `frontend/`, `worker/`…). A component is created only when the project needs it, not up front.
 
 ## Commands
-- Dev: `docker compose up --build`
-- Production-like: `docker compose -f compose.yaml up --build` (override is not loaded)
-- Logs: `docker compose logs -f <service>` · Shell: `docker compose exec <service> sh`
+- Dev: `docker compose up --build -d`
+- Production-like: `docker compose -f compose.yaml up --build -d` (override is not loaded)
+- Logs: `docker compose logs --tail=100 <service>` · Shell: `docker compose exec <service> sh`
+- A server, watcher or `logs -f` never runs in the foreground of a Bash call: the call doesn't return and the box stalls. Start it detached (`-d`, or `run_in_background`) and read its logs.
 - Test: `<filled in during setup>`
 - Format + lint: `<filled in during setup>`
 - Run git, docker and curl commands with the Bash tool (Git Bash on Windows); they are written for bash.
@@ -71,7 +72,6 @@ Defined in `.claude/agents/`. Do targeted lookups (a known file, a known symbol,
 ## Workflow (for every box)
 1. Take one box and do only that. If you notice an out-of-scope need, don't do it; list it as "suggested" in the summary. A box that changes behaviour starts with a failing test (`.claude/rules/testing.md`).
 2. Verify: build works, acceptance criteria met, `test-runner` reports exit 0 for tests, format and lint. If any one fails, no commit. Never weaken, skip or delete a test to make it pass; if the test itself is wrong, say why and ask me. The same goes for checks: a lint config change or a new suppression (`# noqa`, `#[allow(`, `eslint-disable`) needs my approval, which `guard-checks.sh` asks for; fix the code instead.
-   If the same acceptance criterion or test is still red after two fixes, stop: tell me what you tried, what you don't know yet, and how you would split the box. Don't start a third attempt on your own.
 3. Review, once verify passes and only for a box that changes source: run the `code-review` skill over the box's diff. Reproduce each finding with a failing test before changing code (`testing.md`), fix the real ones, verify again, then run `touch .reviewed` as its own command. `check-commit.sh` blocks a `feat`/`fix`/`refactor`/`perf` commit while a changed source file is newer than that file.
 4. Mark the box `[x]`, update `docs/MAP.md`. Check:
    `grep -rn "START FEATURE:" --exclude-dir=.git --exclude-dir=.claude --exclude-dir=tmp --exclude-dir=node_modules --exclude-dir=docs --exclude=CLAUDE.md --exclude=CHANGELOG.md .`
@@ -118,7 +118,7 @@ git push --follow-tags
 ```
 
 ## When stuck
-If you can't solve the same problem in 2 attempts, stop. Write what you tried and the error, and ask me. Don't try the same approach a third time.
+If the same acceptance criterion, test or error is still red after two fixes, stop: write what you tried, the error, what you don't know yet and how you would split the box, and ask me. Don't start a third attempt on your own.
 
 ## Limits
 - `tmp/` is read-only. It has no backup in git: no deleting, moving or overwriting. Reading is fine.

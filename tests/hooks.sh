@@ -36,7 +36,7 @@ check "feat, source changed, no review" block check-commit.sh "$(bash_call 'git 
 check "docs commit is not gated" allow check-commit.sh "$(bash_call 'git commit -m \"docs: x\"')"
 check "chore commit is not gated" allow check-commit.sh "$(bash_call 'git commit -m \"chore: x\"')"
 check "touch inside the commit command" block check-commit.sh "$(bash_call 'touch .reviewed && git commit -m \"feat: x\"')"
-sleep 1; touch .reviewed
+sleep 1; touch .reviewed; sleep 1
 check "feat after review" allow check-commit.sh "$(bash_call 'git commit -m \"feat: x\"')"
 check "scoped fix after review" allow check-commit.sh "$(bash_call 'git commit -m \"fix(api): x\"')"
 sleep 1; echo 'x = 3' > src/app.py
@@ -63,6 +63,47 @@ check "add eslint-disable via Write" ask guard-checks.sh "$(write_call "$work/sr
 check "keep an existing noqa" allow guard-checks.sh "$(edit_call "$work/src/app.py" 'x = 3  # noqa\ny = 1' 'x = 3  # noqa\ny = 2')"
 check "plain edit" allow guard-checks.sh "$(edit_call "$work/src/app.py" 'x = 3' 'x = 4')"
 check "Read tool is ignored" allow guard-checks.sh '{"tool_name":"Read","tool_input":{"file_path":"ruff.toml"}}'
+
+# --- guard-checks.sh: shell writes ---
+check "sed -i on ruff.toml" ask guard-checks.sh "$(bash_call "sed -i 's/E501//' ruff.toml")"
+check "append to quoted tsconfig" ask guard-checks.sh "$(bash_call 'echo x >> \"tsconfig.json\"')"
+check "echo noqa into source" ask guard-checks.sh "$(bash_call "echo 'x = 1  # noqa' >> src/app.py")"
+check "pyproject lint section via shell" ask guard-checks.sh "$(bash_call "printf '[tool.ruff]\\\\nline-length = 200' >> pyproject.toml")"
+check "PowerShell Set-Content on config" ask guard-checks.sh '{"tool_name":"PowerShell","tool_input":{"command":"Set-Content ruff.toml \"x\""}}'
+check "read a config" allow guard-checks.sh "$(bash_call 'cat ruff.toml 2>/dev/null')"
+check "run the linter" allow guard-checks.sh "$(bash_call 'ruff check --config ruff.toml src > out.txt')"
+check "plain shell write" allow guard-checks.sh "$(bash_call 'echo hi > notes.txt')"
+
+# --- check-commit.sh: secrets ---
+sleep 1; touch .reviewed; sleep 1
+echo 'API_KEY = "sk-live-abcdef123456"' > src/conf.py
+check "secret in new file asks" ask check-commit.sh "$(bash_call 'git commit -m \"chore: x\"')"
+check "no inline title still asks" ask check-commit.sh "$(bash_call 'git commit -F msg.txt')"
+check "review block wins over secret ask" block check-commit.sh "$(bash_call 'git commit -m \"feat: x\"')"
+echo 'API_KEY = os.environ["API_KEY"]' > src/conf.py
+check "secret read from env" allow check-commit.sh "$(bash_call 'git commit -m \"chore: x\"')"
+echo 'API_KEY=sk-live-abcdef123456' > .env.example
+check ".env.example is not scanned" allow check-commit.sh "$(bash_call 'git commit -m \"chore: x\"')"
+rm -f src/conf.py .env.example
+
+# --- verify-on-stop.sh ---
+stop_call='{"hook_event_name":"Stop","stop_hook_active":false}'
+printf -- '- Test: `<filled in during setup>`\n' > CLAUDE.md
+check "stop: test command not set up" allow verify-on-stop.sh "$stop_call"
+printf -- '- Test: `echo boom; false`\n' > CLAUDE.md
+check "stop: failing tests with source changes" block verify-on-stop.sh "$stop_call"
+check "stop: already continuing" allow verify-on-stop.sh '{"hook_event_name":"Stop","stop_hook_active":true}'
+printf -- '- Test: `true`\n' > CLAUDE.md
+check "stop: passing tests" allow verify-on-stop.sh "$stop_call"
+printf -- '- Test: `false`\n' > CLAUDE.md
+git add -A && git commit -qm "chore: clean"
+check "stop: no source changes" allow verify-on-stop.sh "$stop_call"
+echo '# e' >> docs/a.md
+check "stop: only docs changed" allow verify-on-stop.sh "$stop_call"
+
+# --- pre-compact.sh ---
+out=$(printf '{}' | bash "$hooks/pre-compact.sh"); code=$?
+if [ $code -eq 0 ] && printf '%s' "$out" | grep -q 'current box'; then pass=$((pass+1)); else fail=$((fail+1)); echo "FAIL: pre-compact (exit $code)"; fi
 
 echo "hooks: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]

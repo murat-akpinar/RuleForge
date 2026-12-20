@@ -41,8 +41,10 @@ Uygulama kodu bu aşamada yazılmaz. Container'ları ayağa kaldırmak bile `doc
 | `CLAUDE.md` | Her oturumda yüklenen proje kuralları: dil, iş akışı, ajanlar, commit protokolü, sınırlar |
 | `.claude/settings.json` | Claude imzasını kapatır, tehlikeli komutları engeller veya onaya bağlar; Sonnet ana model, Opus danışman |
 | `.claude/hooks/session-context.sh` | Oturum başında ve `/clear` ya da `/compact` sonrası Claude'a güncel fazı, kutucuğu ve commit edilmemiş değişiklikleri söyler |
-| `.claude/hooks/check-commit.sh` | Claude imzası taşıyan ya da başlığı Conventional Commits olmayan `git commit`'i çalışmadan engeller; kaynak dosyası kutucuğun review'ından sonra değişmiş `feat`/`fix`/`refactor`/`perf` commit'ini de engeller |
-| `.claude/hooks/guard-checks.sh` | Claude mevcut bir lint, format ya da tip kontrolü config'ini değiştirmeden veya lint susturma (`# noqa`, `#[allow(`, `eslint-disable`…) eklemeden önce sana sorar; böylece kontrol geçsin diye gevşetilmez |
+| `.claude/hooks/check-commit.sh` | Claude imzası taşıyan ya da başlığı Conventional Commits olmayan `git commit`'i çalışmadan engeller; kaynak dosyası kutucuğun review'ından sonra değişmiş `feat`/`fix`/`refactor`/`perf` commit'ini de engeller. Değişiklikler sır (şifre, token, API key) taşıyor gibi görünürse yalnızca faz kapanışında değil her commit'te sana sorar |
+| `.claude/hooks/guard-checks.sh` | Claude mevcut bir lint, format ya da tip kontrolü config'ini değiştirmeden veya lint susturma (`# noqa`, `#[allow(`, `eslint-disable`…) eklemeden önce sana sorar; böylece kontrol geçsin diye gevşetilmez. Shell üzerinden yazmayı da kapsar (`sed -i`, `>>`, `Set-Content`) |
+| `.claude/hooks/verify-on-stop.sh` | Claude commit edilmemiş kaynak değişikliğiyle turu bitirmeye çalışınca `CLAUDE.md`'deki Test komutunu çalıştırır; başarısızsa Claude çalışmaya devam etmek zorunda kalır. Bir kez engeller; kırmızı kalan kutu döngüye değil rapora varır |
+| `.claude/hooks/pre-compact.sh` | Compact öncesi özete güncel kutuyu, kırmızı kontrolleri ve denenmiş her düzeltmeyi korumasını söyler; böylece iki düzeltme sınırı `/compact` sonrasında da sayılır |
 | `.claude/hooks/format-file.sh` | Claude'un düzenlediği her dosyayı, kurulumda seçilen formatter ile hemen formatlar |
 | `.claude/rules/docker.md` | Yalnızca Dockerfile / compose / nginx dosyalarına dokunulurken yüklenir |
 | `.claude/rules/security.md` | Yalnızca kaynak dosyalara dokunulurken yüklenir: OWASP, loglama, tarayıcıya güvenmeme (F12), token ve API key süreleri, çok sunuculu session, SonarQube |
