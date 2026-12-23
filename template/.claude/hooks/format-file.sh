@@ -13,6 +13,7 @@ file=$(printf '%s' "$input" \
 case "$file" in
   # *.py) ruff format "$file" ;;
   # *.ts|*.tsx|*.js|*.json|*.css) npx --no-install prettier --write "$file" ;;
+  # *.rs) rustfmt --edition <edition> -- "$file" ;;
   *) ;;
 esac >/dev/null 2>&1
 exit 0

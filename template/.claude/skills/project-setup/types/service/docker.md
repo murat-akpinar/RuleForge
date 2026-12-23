@@ -24,7 +24,7 @@ paths:
 ## Health and startup order
 - Every service has a `healthcheck`, and `depends_on` → `condition: service_healthy`. Otherwise nginx comes up before the backend is ready and returns 502.
 - alpine/slim images have no `curl`: use `wget -qO- http://localhost:8000/api/health || exit 1` or a language-specific check.
-- The backend serves `/api/health` as a liveness check: no dependency calls, no version or configuration (see `reliability.md`). Startup order comes from each dependency's own healthcheck, e.g. `pg_isready` for postgres.
+- The backend serves `/api/health` as a liveness check: no dependency calls, no version or configuration (see `web.md`). Startup order comes from each dependency's own healthcheck, e.g. `pg_isready` for postgres.
 
 ## Settings and data
 - Settings are read only from env variables. When a new variable is added, `.env.example` is updated too.

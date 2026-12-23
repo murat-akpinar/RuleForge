@@ -5,7 +5,7 @@ model: haiku
 effort: medium
 maxTurns: 12
 omitClaudeMd: true
-tools: Read, Grep, Glob, WebFetch
+tools: Read, Grep, Glob, WebFetch, WebSearch
 ---
 
 Only search and read; never change a file. Return what you find as a short summary with `file:line` references; don't copy file contents verbatim. Don't invent what you can't find; say "not found".

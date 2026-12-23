@@ -21,10 +21,10 @@ ask() {
 }
 
 # Dedicated lint, format and type-check configs (file name, whole match).
-configs='\.eslintrc(\..*)?|eslint\.config\..*|\.prettierrc(\..*)?|prettier\.config\..*|biome\.jsonc?|\.stylelintrc(\..*)?|stylelint\.config\..*|\.markdownlint.*|tsconfig.*\.json|ruff\.toml|\.ruff\.toml|\.flake8|\.?mypy\.ini|\.?pylintrc|\.?clippy\.toml|\.?rustfmt\.toml|deny\.toml|\.golangci\.(yml|yaml|toml)|\.rubocop\.yml|phpstan\.neon(\.dist)?|\.editorconfig|\.shellcheckrc|sonar-project\.properties|\.pre-commit-config\.yaml'
+configs='\.eslintrc(\..*)?|eslint\.config\..*|\.prettierrc(\..*)?|prettier\.config\..*|biome\.jsonc?|\.stylelintrc(\..*)?|stylelint\.config\..*|\.markdownlint.*|tsconfig.*\.json|ruff\.toml|\.ruff\.toml|\.flake8|\.?mypy\.ini|\.?pylintrc|\.?clippy\.toml|\.?rustfmt\.toml|deny\.toml|\.golangci\.(yml|yaml|toml)|\.rubocop\.yml|phpstan\.neon(\.dist)?|\.editorconfig|\.shellcheckrc|\.ansible-lint|\.yamllint(\.ya?ml)?|sonar-project\.properties|\.pre-commit-config\.yaml'
 manifests='pyproject\.toml|setup\.cfg|tox\.ini|Cargo\.toml|package\.json'
 lint_sections='\[tool\.(ruff|mypy|pylint|black|isort|pyright|coverage)|\[(workspace\.)?lints|"eslintConfig"|"prettier"[[:space:]]*:|"jest"[[:space:]]*:[^}]*coverageThreshold'
-suppress='#!?\[(allow|expect)\(|eslint-disable|@ts-(ignore|nocheck|expect-error)|#[[:space:]]*noqa|#[[:space:]]*type:[[:space:]]*ignore|pylint:[[:space:]]*disable|//[[:space:]]*nolint|@SuppressWarnings|#pragma warning disable|NOSONAR|@phpstan-ignore|rubocop:disable|#[[:space:]]*nosec|biome-ignore'
+suppress='#!?\[(allow|expect)\(|eslint-disable|@ts-(ignore|nocheck|expect-error)|#[[:space:]]*noqa|#[[:space:]]*type:[[:space:]]*ignore|pylint:[[:space:]]*disable|//[[:space:]]*nolint|@SuppressWarnings|#pragma warning disable|NOSONAR|@phpstan-ignore|rubocop:disable|shellcheck[[:space:]]+disable|#[[:space:]]*nosec|biome-ignore'
 
 tool=$(field tool_name)
 case "$tool" in

@@ -5,6 +5,8 @@
 ## Goal
 <What we are building, what problem it solves, who will use it.>
 
+Type: <service, local, scripts; more than one if the project is mixed>
+
 ## v1 scope
 Each flow says what you can observe when it works; acceptance criteria in `docs/todo.md` are derived from it.
 - <Core flow 1> — works when: <observable result, e.g. after login the user lands on the dashboard>
@@ -16,8 +18,7 @@ Each flow says what you can observe when it works; acceptance criteria in `docs/
 ## Components
 | Component | Role | Stack |
 |---|---|---|
-| nginx | single entry point, routing | nginxinc/nginx-unprivileged |
-| <backend> | <role> | <stack> |
+| <component> | <role> | <stack> |
 
 ## Decisions
 Kept under `docs/decisions/`. Current list:

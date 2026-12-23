@@ -54,6 +54,9 @@ check "edit existing tsconfig" ask guard-checks.sh "$(edit_call "$work/tsconfig.
 check "create new eslint config" allow guard-checks.sh "$(write_call "$work/eslint.config.js" 'export default []')"
 check "Cargo.toml lints section" ask guard-checks.sh "$(edit_call "$work/Cargo.toml" '[lints.clippy]\nall = \"deny\"' '[lints.clippy]\nall = \"warn\"')"
 check "Cargo.toml dependency edit" allow guard-checks.sh "$(edit_call "$work/Cargo.toml" 'name = \"a\"' 'name = \"b\"')"
+echo 'skip_list: []' > .ansible-lint
+check "edit existing ansible-lint config" ask guard-checks.sh "$(edit_call "$work/.ansible-lint" 'skip_list: []' 'skip_list: [yaml]')"
+check "add shellcheck disable" ask guard-checks.sh "$(write_call "$work/src/a.sh" '# shellcheck disable=SC2086\necho $x')"
 # cygpath only exists in Git Bash/MSYS; elsewhere a backslash path is not a file.
 if winpath=$(cygpath -w "$work/ruff.toml" 2>/dev/null); then
   check "Windows path" ask guard-checks.sh "$(edit_call "${winpath//\\/\\\\}" '[lint]' '[lint]\nx = 1')"

@@ -15,7 +15,7 @@ Checklist:
 - Does it contradict a decision in `docs/decisions/`? Does it need a new infrastructure decision without saying so?
 - Does every box fit in one session and one commit? Does each have a measurable acceptance criterion?
 - Is the last box of every phase the security and test closure?
-- Does every box have `Run:` and `Agents:` lines, and do they follow architect's rules (security-reviewer on auth/payment/secret boxes, opus/high security-reviewer on every closure, no haiku in `Run:`)?
+- Does every box have `Run:` and `Agents:` lines, and do they follow architect's rules (security-reviewer on security-sensitive boxes, opus/high security-reviewer on every closure, no haiku in `Run:`)?
 - With a db component: is every destructive migration its own box, and is there a backups box (schedule, retention, tested restore) before the first production deploy?
 - Does it rewrite something that already exists under `docs/MAP.md` → **Shared helpers**?
 - Ordering errors: does a step come before something it depends on?

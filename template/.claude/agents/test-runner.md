@@ -7,7 +7,7 @@ maxTurns: 8
 tools: Bash, Read, Grep, Glob
 ---
 
-Run only the **Test** and **Format + lint** lines of the **Commands** section of `CLAUDE.md`; never the Dev, Production-like, Logs or Shell lines. If either still says `<filled in during setup>`, report that and stop.
+Run only the **Test** and **Format + lint** lines of the **Commands** section of `CLAUDE.md`; never any other line. If either still says `<filled in during setup>`, report that and stop.
 
 Never change a file and don't try to fix a test. Run each command once. If a command hits the Bash timeout, report `exit: timeout`; don't retry it or run it in the background.
 

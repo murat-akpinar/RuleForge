@@ -7,6 +7,8 @@ Bu depo tek bir şey barındırır: `template/`, boş bir dizine kopyalanıp Cla
 - Bir kural hem `template/CLAUDE.md` hem bir rules dosyasında yer alıyorsa çelişmediğinden emin ol. Çelişen talimatlarda Claude birini rastgele seçer.
 - Yeni kural eklemeden önce sor: bu, modelin varsayılan davranışından gerçekten farklı mı? Değilse ekleme, sadece token harcar.
 
+- Çekirdek türden bağımsız kalır: Docker, web, TUI ya da script'e özgü her şey `template/.claude/skills/project-setup/types/<tür>/` altına yazılır; kurulum oradan yalnızca ekler, çekirdekten metin silmez.
+
 ## Değişiklikten sonra doğrula
 ```bash
 python3 -c "import json,pathlib; json.loads(pathlib.Path('template/.claude/settings.json').read_text())"

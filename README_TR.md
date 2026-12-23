@@ -1,5 +1,4 @@
 ![Claude Code](https://img.shields.io/badge/claude_code-2.1%2B-D97757?logo=anthropic&logoColor=ffffff)
-![Docker](https://img.shields.io/badge/docker-compose-2496ED?logo=docker&logoColor=ffffff)
 ![git-cliff](https://img.shields.io/badge/changelog-git--cliff-000000)
 
 # RuleForge
@@ -32,7 +31,17 @@ cd $HOME\yeni-projem; claude
 keşif → kararlar (ADR) → iskelet → todo.md → ilk commit → dur
 ```
 
-Uygulama kodu bu aşamada yazılmaz. Container'ları ayağa kaldırmak bile `docs/todo.md`'nin ilk kutucuğudur.
+Uygulama kodu bu aşamada yazılmaz. Projeyi derleyip çalıştırmak bile `docs/todo.md`'nin ilk kutucuğudur.
+
+Kurulum projenin türünü de sorar. Çekirdek (iş akışı, hook'lar, ajanlar, güvenlik ve test kuralları) her projede aynıdır; tür yalnızca üstüne ekler. Birden fazla tür seçilebilir.
+
+| Tür | Ne için | Eklediği |
+|---|---|---|
+| `service` | web uygulaması, API, worker | nginx + container'lar, `docker.md`, `web.md`, `.env.example` |
+| `local` | CLI, TUI, kütüphane, masaüstü | terminal arayüzü varsa `tui-snapshot` skill'i |
+| `scripts` | shell, Ansible, Jenkins, Terraform | `scripts.md`: dry-run, geri alma, tek kullanımlık test hedefi |
+
+Tür paketleri `.claude/skills/project-setup/types/` altında durur ve kurulumdan sonra da kalır; projeye sonradan tür eklenebilir. Her şey depoda olduğu için başka bir bilgisayarda `git clone` yeterli.
 
 ## İçindekiler
 
@@ -46,10 +55,10 @@ Uygulama kodu bu aşamada yazılmaz. Container'ları ayağa kaldırmak bile `doc
 | `.claude/hooks/verify-on-stop.sh` | Claude commit edilmemiş kaynak değişikliğiyle turu bitirmeye çalışınca `CLAUDE.md`'deki Test komutunu çalıştırır; başarısızsa Claude çalışmaya devam etmek zorunda kalır. Bir kez engeller; kırmızı kalan kutu döngüye değil rapora varır |
 | `.claude/hooks/pre-compact.sh` | Compact öncesi özete güncel kutuyu, kırmızı kontrolleri ve denenmiş her düzeltmeyi korumasını söyler; böylece iki düzeltme sınırı `/compact` sonrasında da sayılır |
 | `.claude/hooks/format-file.sh` | Claude'un düzenlediği her dosyayı, kurulumda seçilen formatter ile hemen formatlar |
-| `.claude/rules/docker.md` | Yalnızca Dockerfile / compose / nginx dosyalarına dokunulurken yüklenir |
-| `.claude/rules/security.md` | Yalnızca kaynak dosyalara dokunulurken yüklenir: OWASP, loglama, tarayıcıya güvenmeme (F12), token ve API key süreleri, çok sunuculu session, SonarQube |
-| `.claude/rules/reliability.md` | Kaynak dosyalarla yüklenir: dış çağrılarda timeout, sayfalama sınırı, idempotency key |
-| `.claude/rules/testing.md` | Kaynak dosyalarla yüklenir: koddan önce geçerli şekilde kırmızı test, kenar durumlar, referans araçla uyum, çıkış yolları |
+| `.claude/skills/project-setup/types/` | Tür paketleri (yukarıdaki tablo) |
+| `.claude/rules/security.md` | Yalnızca kaynak dosyalara dokunulurken yüklenir: OWASP, sırlar, loglama, girdi doğrulama, SonarQube |
+| `.claude/rules/reliability.md` | Kaynak dosyalarla yüklenir: dış çağrılarda timeout ve tekrar sınırı |
+| `.claude/rules/testing.md` | Kaynak dosyalarla yüklenir: koddan önce geçerli şekilde kırmızı test, kenar durumlar, referans araçla uyum, çıkış yolları, ölçümlü performans işi |
 | `.claude/rules/state.md` | Kaynak dosyalarla yüklenir: bir state alanını hangi geçişlerin sıfırladığı, eskimiş arka plan işi, seçimin kimlikle tutulması |
 | `.claude/rules/database.md` | Migration, model ve SQL dosyalarıyla yüklenir: uygulanmış migration düzenlenmez, geriye uyumlu adımlar, N+1, yedek |
 | `.claude/skills/project-setup/` | Karar fazını yürüten kurulum akışı |
@@ -64,8 +73,8 @@ Uygulama kodu bu aşamada yazılmaz. Container'ları ayağa kaldırmak bile `doc
 ## Çalışma düzeni
 
 - **Kutucuk döngüsü:** tek kutucuk → davranış değişiyorsa önce kırmızı test → doğrula (build, kabul kriteri, test, lint) → diff'in review'ı, bulgular testle yeniden üretilir → `[x]` → `MAP.md` güncelle → CHANGELOG ile tek commit → push → durum özeti → `/clear`. Aynı kontrol iki düzeltmeden sonra hâlâ kırmızıysa Claude saatlerce denemek yerine durur ve rapor eder.
-- **Faz kapanışı:** her fazın son kutucuğu güvenlik ve test kapanışıdır. Test kapsaması (coverage), bağımlılık taraması, imaj taraması, sır sızıntısı kontrolü geçmeden sonraki faza geçilmez. Kapanış ayrıca fazın tüm diff'ini review eder; iki kez görülen bir bulgu türü, yeni bir kural satırı yerine bir mekanizma önerisine (lint ayarı, tip, hook) dönüşür.
-- **Docker:** host'a yalnızca nginx port açar, tüm trafik oradan geçer. Sabit imaj sürümü, multi-stage build, root olmayan kullanıcı, her serviste healthcheck.
+- **Faz kapanışı:** her fazın son kutucuğu güvenlik ve test kapanışıdır. Test kapsaması (coverage), bağımlılık taraması, sır sızıntısı kontrolü ve türün kendi kontrolleri (imaj taraması gibi) geçmeden sonraki faza geçilmez. Kapanış ayrıca fazın tüm diff'ini review eder; iki kez görülen bir bulgu türü, yeni bir kural satırı yerine bir mekanizma önerisine (lint ayarı, tip, hook) dönüşür.
+- **Docker (`service`):** host'a yalnızca nginx port açar, tüm trafik oradan geçer. Sabit imaj sürümü, multi-stage build, root olmayan kullanıcı, her serviste healthcheck.
 - **Kimlik:** commit'ler yalnızca senin git kimliğinle atılır. `Co-Authored-By`, `Generated with Claude` ve `Claude-Session` satırları çıkmaz. `check-commit.sh` hook'u bunu her commit'te zorlar; modelin kuralı hatırlamasına bırakılmaz.
 - **Kod:** fonksiyonel ve tekrarsız. Feature blokları `--- START FEATURE: <ad> ---` ile işaretlenir, `MAP.md` bu adlara referans verir. Az yorum, yalnızca "neden" açık değilse; önemli feature bloklarına işaretin altında en fazla 3 satır. `TODO` kodda kalabilir; faz kapanışı hepsini listeler, her biri ya biter ya kutucuğa dönüşür.
 - **Tahmin değil, gerçek:** repoda yeni kullanılan API, flag veya config anahtarı önce sabitlenmiş sürümde doğrulanır; özet doğrulananla varsayılanı ayırır.
@@ -83,7 +92,7 @@ Mutfak mantığı: baş şefi havuç doğramaya göndermezsin. Pahalı model kı
 | `architect` | Opus / high, ≤ 20 tur | todo.md taslağını ve faz planlarını yazar; salt okunur | Kurulumun 4. adımı, yeni faz veya tek commit'e sığmayan kutucuk. Her kutucukta değil: plan zaten todo.md |
 | `plan-reviewer` | Sonnet / medium, ≤ 8 tur, CLAUDE.md'siz | Planı sabit bir listeye göre denetler: kapsam, kararlar, kutucuk boyutu, `Uses`/`Produces`, faz kapanışı | architect her plan ürettiğinde; bir düzeltme turu, sonra sen karar verirsin |
 | `test-runner` | Haiku / medium | Test, format ve lint çalıştırır; her komutun çıkış kodunu ve yalnızca hataları bildirir | Her commit öncesi; sıfır olmayan çıkış kodu commit'i durdurur |
-| `security-reviewer` | Opus / high, ≤ 15 tur, CLAUDE.md'siz | Kodu `security.md`'ye göre inceler; dosya değiştiremez (Bash yok) | Kutucuk başına yalnızca giriş, oturum, token, ödeme ve sır kodunda; faz kapanışında tüm faz için bir kez (kişisel veri ve silme dahil) |
+| `security-reviewer` | Opus / high, ≤ 15 tur, CLAUDE.md'siz | Kodu `security.md`'ye göre inceler; dosya değiştiremez (Bash yok) | Kutucuk başına yalnızca sır, giriş, token, ödeme kodunda, yıkıcı işlemlerde ve dışarıdan gelen metinde; faz kapanışında tüm faz için bir kez (kişisel veri ve silme dahil) |
 
 `maxTurns` bir ajanın ne kadar çalışabileceğini sınırlar; sınıra gelince yarım sonuç döner ve kaldığı yerden devam ettirilebilir. `omitClaudeMd` ajanı CLAUDE.md'siz başlatır (her çağrıda yaklaşık 2k token); yola bağlı kurallar eşleşen dosyayı okuyunca yine yüklenir.
 
@@ -114,12 +123,12 @@ Bilinmesi gerekenler:
 | security-guidance | Düzenleme sırasında riskli kalıplar için uyarır | `/plugin install security-guidance@claude-plugins-official` |
 | frontend-design | Özgün arayüz tasarımı için rehberlik | `/plugin install frontend-design@claude-plugins-official` |
 
-Çakışmaya dikkat: superpowers kendi planlama ve uygulama akışını getirir, bu `project-setup` ve `architect` ile yarışır. İki talimat çeliştiğinde Claude birini rastgele seçer. Kurarsan kurulumu ve faz planlamasını şablonun akışına bırak. `subagent-driven-development` ve `dispatching-parallel-agents` skill'leri her görev için ajan açar; bu uzun beklemeye ve yüksek token harcamasına yol açar, `settings.json` ikisini de engeller.
+Çakışmaya dikkat: superpowers kendi planlama ve uygulama akışını getirir, bu `project-setup` ve `architect` ile yarışır. İki talimat çeliştiğinde Claude birini rastgele seçer. Kurarsan kurulumu ve faz planlamasını şablonun akışına bırak. `subagent-driven-development` ve `dispatching-parallel-agents` skill'leri her görev için ajan açar; bu uzun beklemeye ve yüksek token harcamasına yol açar, `settings.json` ikisini de engeller. Etkin bir eklentinin skill'leri, kullanılsa da kullanılmasa da açıklamalarını her isteğe ekler (maliyeti `/usage` gösterir) ve `skillOverrides` eklenti skill'lerine uygulanmaz: kullanmadığın eklentileri `/plugin` menüsünden kapat.
 
 ## Gereksinimler
 
 - Claude Code 2.1+ (`.claude/rules/` ve `paths:` desteği için)
-- Docker Compose v2+
+- Tür araçları: Docker Compose v2+ (`service`), `tmux` (terminal arayüzü), linter'lar (`scripts`)
 - [git-cliff](https://git-cliff.org)
 - Hook için `bash` (Windows'ta Git for Windows ile gelen Git Bash)
 

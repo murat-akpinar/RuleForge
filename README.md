@@ -1,5 +1,4 @@
 ![Claude Code](https://img.shields.io/badge/claude_code-2.1%2B-D97757?logo=anthropic&logoColor=ffffff)
-![Docker](https://img.shields.io/badge/docker-compose-2496ED?logo=docker&logoColor=ffffff)
 ![git-cliff](https://img.shields.io/badge/changelog-git--cliff-000000)
 
 # RuleForge
@@ -32,7 +31,17 @@ Because `docs/PROJECT.md` is empty, Claude runs the `project-setup` skill. Its f
 discovery → decisions (ADR) → skeleton → todo.md → first commit → stop
 ```
 
-No application code is written at this stage. Even bringing the containers up is the first box of `docs/todo.md`.
+No application code is written at this stage. Even getting the project to build and run is the first box of `docs/todo.md`.
+
+Setup also asks for the project's type. The core (workflow, hooks, agents, security and testing rules) is the same in every project; a type only adds to it. More than one can be chosen.
+
+| Type | For | Adds |
+|---|---|---|
+| `service` | web app, API, worker | nginx + containers, `docker.md`, `web.md`, `.env.example` |
+| `local` | CLI, TUI, library, desktop | the `tui-snapshot` skill for a terminal UI |
+| `scripts` | shell, Ansible, Jenkins, Terraform | `scripts.md`: dry run, undo, disposable test target |
+
+The type packs live in `.claude/skills/project-setup/types/` and stay after setup, so a type can be added later. Everything is in the repo, so on another computer a `git clone` is enough.
 
 ## Contents
 
@@ -46,10 +55,10 @@ No application code is written at this stage. Even bringing the containers up is
 | `.claude/hooks/verify-on-stop.sh` | When Claude tries to finish a turn with uncommitted source changes, runs the Test command from `CLAUDE.md`; if it fails, Claude has to keep working. Blocks once, so a box that stays red ends in a report instead of a loop |
 | `.claude/hooks/pre-compact.sh` | Before a compaction, tells the summary to keep the current box, its red checks and every fix already tried, so the two-fix limit still counts after `/compact` |
 | `.claude/hooks/format-file.sh` | Formats each file right after Claude edits it, using the formatter chosen at setup |
-| `.claude/rules/docker.md` | Loaded only when Dockerfile / compose / nginx files are touched |
-| `.claude/rules/security.md` | Loaded only when source files are touched: OWASP, logging, the browser as hostile ground (F12), token and API key lifetimes, multi-instance sessions, SonarQube |
-| `.claude/rules/reliability.md` | Loaded with source files: timeouts on outbound calls, pagination limits, idempotency keys |
-| `.claude/rules/testing.md` | Loaded with source files: a valid failing test before the code, edge paths, parity with a reference tool, exit paths |
+| `.claude/skills/project-setup/types/` | The type packs (table above) |
+| `.claude/rules/security.md` | Loaded only when source files are touched: OWASP, secrets, logging, input validation, SonarQube |
+| `.claude/rules/reliability.md` | Loaded with source files: timeouts and capped retries on outbound calls |
+| `.claude/rules/testing.md` | Loaded with source files: a valid failing test before the code, edge paths, parity with a reference tool, exit paths, measured performance work |
 | `.claude/rules/state.md` | Loaded with source files: which transitions reset a state field, stale background work, selection by identity |
 | `.claude/rules/database.md` | Loaded with migration, model and SQL files: never edit an applied migration, backward-compatible steps, N+1, backups |
 | `.claude/skills/project-setup/` | The setup flow that runs the decision phase |
@@ -64,8 +73,8 @@ No application code is written at this stage. Even bringing the containers up is
 ## Working rhythm
 
 - **Box loop:** one box → failing test first when behaviour changes → verify (build, acceptance criteria, tests, lint) → review of the diff, findings reproduced by a test → `[x]` → update `MAP.md` → single commit with CHANGELOG → push → status summary → `/clear`. If the same check is still red after two fixes, Claude stops and reports instead of trying for hours.
-- **Phase closure:** the last box of every phase is the security and test closure. Coverage, dependency scan, image scan and secret-leak check must pass before the next phase. The closure also reviews the whole phase diff, and a kind of finding seen twice becomes a proposal for a mechanism (a lint setting, a type, a hook) instead of another rule line.
-- **Docker:** only nginx publishes a port to the host; all traffic goes through it. Pinned image versions, multi-stage builds, non-root users, a healthcheck on every service.
+- **Phase closure:** the last box of every phase is the security and test closure. Coverage, dependency scan, secret-leak check and the type's own checks (such as an image scan) must pass before the next phase. The closure also reviews the whole phase diff, and a kind of finding seen twice becomes a proposal for a mechanism (a lint setting, a type, a hook) instead of another rule line.
+- **Docker (`service`):** only nginx publishes a port to the host; all traffic goes through it. Pinned image versions, multi-stage builds, non-root users, a healthcheck on every service.
 - **Identity:** commits go out under your git identity only. No `Co-Authored-By`, `Generated with Claude` or `Claude-Session` lines. The `check-commit.sh` hook enforces this on every commit, not only when the model remembers the rule.
 - **Code:** functional and without duplication. Feature blocks are marked with `--- START FEATURE: <name> ---`, and `MAP.md` refers to these names. Few comments, only when the "why" isn't obvious; important feature blocks get up to 3 lines under the marker. A `TODO` may stay in code; the phase closure lists them and each is done or becomes a box.
 - **Facts, not guesses:** an API, flag or config key new to the repo is checked against the pinned version first; the summary keeps verified and assumed apart.
@@ -83,7 +92,7 @@ Kitchen logic: you don't send the head chef to chop carrots. The expensive model
 | `architect` | Opus / high, ≤ 20 turns | Writes the todo.md draft and phase plans; read-only | Setup step 4, a new phase, or a box too big for one commit. Not every box: todo.md is already the plan |
 | `plan-reviewer` | Sonnet / medium, ≤ 8 turns, no CLAUDE.md | Checks a plan against a fixed checklist: scope, decisions, box size, `Uses`/`Produces`, phase closure | Every plan architect produces; one revision round, then you decide |
 | `test-runner` | Haiku / medium | Runs tests, format and lint; reports each exit code and only the failures | Before every commit; any non-zero exit blocks it |
-| `security-reviewer` | Opus / high, ≤ 15 turns, no CLAUDE.md | Reviews code against `security.md`; cannot edit (no Bash) | Per box only for auth, session, token, payment and secret code; once over the whole phase at closure (also personal data and deletion) |
+| `security-reviewer` | Opus / high, ≤ 15 turns, no CLAUDE.md | Reviews code against `security.md`; cannot edit (no Bash) | Per box only for secret, auth, token and payment code, destructive operations and outside text; once over the whole phase at closure (also personal data and deletion) |
 
 `maxTurns` caps how long an agent can run; at the cap it returns a partial result that can be resumed. `omitClaudeMd` starts an agent without CLAUDE.md (about 2k tokens per spawn); path-scoped rules still load when it reads matching files.
 
@@ -114,12 +123,12 @@ Not installed by the template; add them yourself in Claude Code:
 | security-guidance | Warns about risky patterns while editing | `/plugin install security-guidance@claude-plugins-official` |
 | frontend-design | Guidance for distinctive UI work | `/plugin install frontend-design@claude-plugins-official` |
 
-Watch for overlap: superpowers brings its own planning and execution flow, which competes with `project-setup` and `architect`. When two instructions conflict, Claude picks one arbitrarily. If you install it, let the template's flow own setup and phase planning. Its `subagent-driven-development` and `dispatching-parallel-agents` skills spawn agents per task, which leads to long waits and high token use; `settings.json` denies both.
+Watch for overlap: superpowers brings its own planning and execution flow, which competes with `project-setup` and `architect`. When two instructions conflict, Claude picks one arbitrarily. If you install it, let the template's flow own setup and phase planning. Its `subagent-driven-development` and `dispatching-parallel-agents` skills spawn agents per task, which leads to long waits and high token use; `settings.json` denies both. Skills of an enabled plugin also add their descriptions to each request, used or not (`/usage` shows the cost), and `skillOverrides` does not apply to plugin skills: disable the plugins you don't use in `/plugin`.
 
 ## Requirements
 
 - Claude Code 2.1+ (for `.claude/rules/` and `paths:`)
-- Docker Compose v2+
+- Type tools: Docker Compose v2+ (`service`), `tmux` (terminal UI), linters (`scripts`)
 - [git-cliff](https://git-cliff.org)
 - `bash` for the hook (on Windows, Git Bash, which comes with Git for Windows)
 
