@@ -1,3 +1,5 @@
+<p align="center"><img src="img/logo.png" alt="RuleForge" width="720"></p>
+
 ![Claude Code](https://img.shields.io/badge/claude_code-2.1%2B-D97757?logo=anthropic&logoColor=ffffff)
 ![git-cliff](https://img.shields.io/badge/changelog-git--cliff-000000)
 
