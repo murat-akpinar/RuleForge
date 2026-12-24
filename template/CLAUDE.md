@@ -125,5 +125,5 @@ If the same acceptance criterion, test or error is still red after two fixes, st
 ## Limits
 - `tmp/` is read-only. It has no backup in git: no deleting, moving or overwriting. Reading is fine.
 - `.env` is not read. Variable names are in `.env.example`.
-- Do not run without my approval: `git clean`, discarding uncommitted changes (`git restore`, `git checkout -- <path>`), recursive deletes (`rm -r`, `Remove-Item -Recurse`).
+- Do not run without my approval: `git clean`, discarding uncommitted changes (`git restore`, `git checkout <path>` with or without `--`, `git checkout -f`, `git switch --discard-changes`), recursive deletes (`rm -r`, `Remove-Item -Recurse`).
 - Never, under any circumstances: `git push --force`, `git reset --hard`.

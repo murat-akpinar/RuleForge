@@ -20,7 +20,7 @@ Web app, API or worker that runs in containers behind nginx.
 - Data: database, schema and migration tool, which personal fields are stored and for how long.
 - Dev loop: what `compose.override.yaml` bind-mounts and how hot reload works. With a frontend, also what drives the browser for `verify-flow` (e.g. Playwright as a pinned dev dependency).
 
-**Skeleton:** a directory, Dockerfile and `.dockerignore` per component; `nginx/` (`nginxinc/nginx-unprivileged`, 8080 inside); `compose.yaml` and `compose.override.yaml` with only nginx on the host, healthchecks and `depends_on: condition: service_healthy`. Every required variable goes into `.env.example`; don't create `.env`. Verify with `docker compose config --quiet`.
+**Skeleton:** a directory, Dockerfile and `.dockerignore` per component; `nginx/` (`nginxinc/nginx-unprivileged`, 8080 inside); `compose.yaml` and `compose.override.yaml` with only nginx on the host, healthchecks and `depends_on: condition: service_healthy`. Add `.verify/` (screenshots of `verify-flow`) to `.gitignore`. Every required variable goes into `.env.example`; don't create `.env`. Verify with `docker compose config --quiet`.
 
 **First box:** all services come up behind nginx.
 - `docker compose up -d` → every service `healthy`

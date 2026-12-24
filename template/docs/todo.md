@@ -22,7 +22,7 @@ Rules:
   - Acceptance: line coverage ≥ 80% (on changed lines if the stack has a diff-coverage tool, otherwise total) → `<coverage command>`
   - Acceptance: format and lint clean → `<lint command>`
   - Acceptance: dependency scan clean → `<npm audit --audit-level=high | pip-audit | govulncheck | cargo deny check>` (skip if there are no dependencies)
-  - Acceptance: no secret leaks → empty output from (Phase 1 scans the whole history, later phases start at the previous `chore: close phase` commit):
+  - Acceptance: no secret leaks → every match is looked at and none is a real value (code such as `password=payload.password` matches too; name the matches in **Verification**, a secret's value is never printed there) (Phase 1 scans the whole history, later phases start at the previous `chore: close phase` commit):
     `r=$(git log --grep='^chore: close phase' -1 --format=%H); [ -n "$r" ] && r="$r..HEAD"; git log -p $r -- . ':!.env.example' | grep -nEi "^\+.*(password|secret|token|api[_-]?key)[a-z_]*[[:space:]]*[:=][[:space:]]*[\"']?[^\$\"'[:space:]<{][^[:space:]]{5,}" | grep -vE 'environ|getenv|process\.env'`
   - Acceptance: `security-reviewer` returns PASS on the files changed in this phase (all of `security.md`, and `web.md` if present); findings are fixed or written to a decision record. Files:
     `r=$(git log --grep='^chore: close phase' -1 --format=%H); [ -n "$r" ] && r="$r..HEAD"; git log --name-only --format= $r | sort -u`
