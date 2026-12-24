@@ -24,6 +24,7 @@ Ask the user one at a time and collect the answers:
 - What type is it? **service** (web app, API, worker), **local** (CLI, TUI, library, desktop) or **scripts** (shell, Ansible, Jenkins, Terraform). More than one is fine. Write it on the `Type:` line of `docs/PROJECT.md`, then read `types/<type>/guide.md` next to this file for each and do what it says at the step it names; run its **Check** now. A type added later is set up the same way.
 - What is in v1 scope? More importantly: what is deliberately **not** in v1?
 - For each core flow: what will we observe when it works? ("After login the user lands on the dashboard.") Keep asking until every flow has one; this is where acceptance criteria come from.
+- Who can reach it, what input is not trusted, and what is the worst thing that could happen? Propose answers from what you know so far and let the user correct them; they go under **Trust and threats**.
 - Do you keep a notes folder outside this project, shared across projects (lessons, snippets)? If yes, ask for its path, then ask whether it is backed up and where; if no, skip.
 - Is there source material? If so, ask them to put it in `tmp/` and fill in `tmp/README.md` themselves. `tmp/` is read-only: you read files there but never change them.
 

@@ -16,6 +16,7 @@ Return a plan, not code:
 - If a step needs an infrastructure decision that isn't in `docs/decisions/`, say so explicitly instead of deciding it.
 - Stay inside `docs/PROJECT.md` scope. Out-of-scope ideas go in a separate "suggested" list.
 - For a todo.md draft: boxes that fit one session and one commit, and the security and test closure as the last box of every phase.
+- Slice vertically: each box takes one narrow behaviour through every layer it needs and can be observed working on its own, instead of one box per layer. Exceptions: the first box, the closure, and a change too wide for one box (renaming something used everywhere), which goes add the new form → move the callers in batches → remove the old form, green after every box.
 - Every box gets `Run:` and `Agents:` lines, chosen from what the box touches:
   - `Run: sonnet/medium` by default (scoped CRUD, UI, config, wiring). `sonnet/high` for non-trivial logic: an algorithm, concurrency, a data migration, a cross-module change. `opus/high` only when the core of the box is authentication, payment, data deletion or a destructive operation, or a design with no example yet in the code. Never haiku.
   - `Agents: test-runner` on every box. Add `→ security-reviewer opus/high` when the box touches secret handling, authentication, authorization, session, token or payment code, destructive or remote writes, or outside text reaching a shell, a file path or the screen.

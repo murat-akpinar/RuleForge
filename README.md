@@ -37,7 +37,7 @@ Setup also asks for the project's type. The core (workflow, hooks, agents, secur
 
 | Type | For | Adds |
 |---|---|---|
-| `service` | web app, API, worker | nginx + containers, `docker.md`, `web.md`, `.env.example` |
+| `service` | web app, API, worker | nginx + containers, `docker.md`, `web.md`, `.env.example`, a `verify-flow` skill that drives each core flow end to end |
 | `local` | CLI, TUI, library, desktop | the `tui-snapshot` skill for a terminal UI |
 | `scripts` | shell, Ansible, Jenkins, Terraform | `scripts.md`: dry run, undo, disposable test target |
 
@@ -58,12 +58,12 @@ The type packs live in `.claude/skills/project-setup/types/` and stay after setu
 | `.claude/skills/project-setup/types/` | The type packs (table above) |
 | `.claude/rules/security.md` | Loaded only when source files are touched: OWASP, secrets, logging, input validation, SonarQube |
 | `.claude/rules/reliability.md` | Loaded with source files: timeouts and capped retries on outbound calls |
-| `.claude/rules/testing.md` | Loaded with source files: a valid failing test before the code, edge paths, parity with a reference tool, exit paths, measured performance work |
+| `.claude/rules/testing.md` | Loaded with source files: a valid failing test before the code, expected values and mocks taken from an independent source, edge paths, parity with a reference tool, exit paths, measured performance work |
 | `.claude/rules/state.md` | Loaded with source files: which transitions reset a state field, stale background work, selection by identity |
 | `.claude/rules/database.md` | Loaded with migration, model and SQL files: never edit an applied migration, backward-compatible steps, N+1, backups |
 | `.claude/skills/project-setup/` | The setup flow that runs the decision phase |
 | `.claude/agents/` | Subagents with their own model and effort level (below) |
-| `docs/PROJECT.md` | Goal, v1 scope, what is deliberately out of scope |
+| `docs/PROJECT.md` | Goal, v1 scope, what is deliberately out of scope, who and what is trusted |
 | `docs/MAP.md` | Directories, feature index, shared helpers |
 | `docs/todo.md` | Phases and boxes with acceptance criteria; each box names its model/effort (`Run:`) and its checking agents (`Agents:`), chosen by `architect` |
 | `docs/decisions/` | Infrastructure decisions (ADR) |
@@ -78,7 +78,7 @@ The type packs live in `.claude/skills/project-setup/types/` and stay after setu
 - **Identity:** commits go out under your git identity only. No `Co-Authored-By`, `Generated with Claude` or `Claude-Session` lines. The `check-commit.sh` hook enforces this on every commit, not only when the model remembers the rule.
 - **Code:** functional and without duplication. Feature blocks are marked with `--- START FEATURE: <name> ---`, and `MAP.md` refers to these names. Few comments, only when the "why" isn't obvious; important feature blocks get up to 3 lines under the marker. A `TODO` may stay in code; the phase closure lists them and each is done or becomes a box.
 - **Facts, not guesses:** an API, flag or config key new to the repo is checked against the pinned version first; the summary keeps verified and assumed apart.
-- **Planning:** each core flow in `PROJECT.md` says what "works" looks like; boxes carry `Uses:` / `Produces:` so a fresh session knows its neighbours' names.
+- **Planning:** each core flow in `PROJECT.md` says what "works" looks like; boxes carry `Uses:` / `Produces:` so a fresh session knows its neighbours' names. Boxes are vertical slices: one narrow behaviour through every layer, not one layer at a time.
 
 ## Model allocation
 
@@ -92,7 +92,7 @@ Kitchen logic: you don't send the head chef to chop carrots. The expensive model
 | `architect` | Opus / high, ≤ 20 turns | Writes the todo.md draft and phase plans; read-only | Setup step 4, a new phase, or a box too big for one commit. Not every box: todo.md is already the plan |
 | `plan-reviewer` | Sonnet / medium, ≤ 8 turns, no CLAUDE.md | Checks a plan against a fixed checklist: scope, decisions, box size, `Uses`/`Produces`, phase closure | Every plan architect produces; one revision round, then you decide |
 | `test-runner` | Haiku / medium | Runs tests, format and lint; reports each exit code and only the failures | Before every commit; any non-zero exit blocks it |
-| `security-reviewer` | Opus / high, ≤ 15 turns, no CLAUDE.md | Reviews code against `security.md`; cannot edit (no Bash) | Per box only for secret, auth, token and payment code, destructive operations and outside text; once over the whole phase at closure (also personal data and deletion) |
+| `security-reviewer` | Opus / high, ≤ 15 turns, no CLAUDE.md | Reviews code against `security.md` and the trust notes in `PROJECT.md`; cannot edit (no Bash) | Per box only for secret, auth, token and payment code, destructive operations and outside text; once over the whole phase at closure (also personal data and deletion) |
 
 `maxTurns` caps how long an agent can run; at the cap it returns a partial result that can be resumed. `omitClaudeMd` starts an agent without CLAUDE.md (about 2k tokens per spawn); path-scoped rules still load when it reads matching files.
 

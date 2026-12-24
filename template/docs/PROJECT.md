@@ -15,6 +15,11 @@ Each flow says what you can observe when it works; acceptance criteria in `docs/
 ## Out of v1 (deliberately not done)
 - <Deferred item, with reason>
 
+## Trust and threats
+- Who can reach it, and who might abuse it: <e.g. anyone on the internet; only me on this machine>
+- Trusted / not trusted: <e.g. the config file is trusted, API responses are not>
+- Worst outcome to prevent: <e.g. one user reads another's orders>
+
 ## Components
 | Component | Role | Stack |
 |---|---|---|

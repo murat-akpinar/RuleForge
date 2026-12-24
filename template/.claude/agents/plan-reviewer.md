@@ -14,6 +14,7 @@ Checklist:
 - Is every step within `docs/PROJECT.md` scope? Does it touch anything in the out-of-scope list?
 - Does it contradict a decision in `docs/decisions/`? Does it need a new infrastructure decision without saying so?
 - Does every box fit in one session and one commit? Does each have a measurable acceptance criterion?
+- Is any box a single layer (only the schema, only the API) whose result can't be observed until a later box? The first box, the closure and the add → move → remove steps of a wide change are exempt.
 - Is the last box of every phase the security and test closure?
 - Does every box have `Run:` and `Agents:` lines, and do they follow architect's rules (security-reviewer on security-sensitive boxes, opus/high security-reviewer on every closure, no haiku in `Run:`)?
 - With a db component: is every destructive migration its own box, and is there a backups box (schedule, retention, tested restore) before the first production deploy?

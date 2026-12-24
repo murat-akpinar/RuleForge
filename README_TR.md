@@ -37,7 +37,7 @@ Kurulum projenin türünü de sorar. Çekirdek (iş akışı, hook'lar, ajanlar,
 
 | Tür | Ne için | Eklediği |
 |---|---|---|
-| `service` | web uygulaması, API, worker | nginx + container'lar, `docker.md`, `web.md`, `.env.example` |
+| `service` | web uygulaması, API, worker | nginx + container'lar, `docker.md`, `web.md`, `.env.example`, her ana akışı uçtan uca çalıştıran `verify-flow` skill'i |
 | `local` | CLI, TUI, kütüphane, masaüstü | terminal arayüzü varsa `tui-snapshot` skill'i |
 | `scripts` | shell, Ansible, Jenkins, Terraform | `scripts.md`: dry-run, geri alma, tek kullanımlık test hedefi |
 
@@ -58,12 +58,12 @@ Tür paketleri `.claude/skills/project-setup/types/` altında durur ve kurulumda
 | `.claude/skills/project-setup/types/` | Tür paketleri (yukarıdaki tablo) |
 | `.claude/rules/security.md` | Yalnızca kaynak dosyalara dokunulurken yüklenir: OWASP, sırlar, loglama, girdi doğrulama, SonarQube |
 | `.claude/rules/reliability.md` | Kaynak dosyalarla yüklenir: dış çağrılarda timeout ve tekrar sınırı |
-| `.claude/rules/testing.md` | Kaynak dosyalarla yüklenir: koddan önce geçerli şekilde kırmızı test, kenar durumlar, referans araçla uyum, çıkış yolları, ölçümlü performans işi |
+| `.claude/rules/testing.md` | Kaynak dosyalarla yüklenir: koddan önce geçerli şekilde kırmızı test, bağımsız kaynaktan alınan beklenen değer ve mock, kenar durumlar, referans araçla uyum, çıkış yolları, ölçümlü performans işi |
 | `.claude/rules/state.md` | Kaynak dosyalarla yüklenir: bir state alanını hangi geçişlerin sıfırladığı, eskimiş arka plan işi, seçimin kimlikle tutulması |
 | `.claude/rules/database.md` | Migration, model ve SQL dosyalarıyla yüklenir: uygulanmış migration düzenlenmez, geriye uyumlu adımlar, N+1, yedek |
 | `.claude/skills/project-setup/` | Karar fazını yürüten kurulum akışı |
 | `.claude/agents/` | Model ve efor seviyesi tanımlı alt ajanlar (aşağıda) |
-| `docs/PROJECT.md` | Amaç, v1 kapsamı, bilerek kapsam dışı bırakılanlar |
+| `docs/PROJECT.md` | Amaç, v1 kapsamı, bilerek kapsam dışı bırakılanlar, kime ve neye güvenildiği |
 | `docs/MAP.md` | Dizinler, feature indeksi, ortak yardımcılar |
 | `docs/todo.md` | Fazlar ve kabul kriterli kutucuklar; her kutucuk model/effort'unu (`Run:`) ve kontrol eden ajanları (`Agents:`) yazar, `architect` seçer |
 | `docs/decisions/` | Altyapı kararları (ADR) |
@@ -78,7 +78,7 @@ Tür paketleri `.claude/skills/project-setup/types/` altında durur ve kurulumda
 - **Kimlik:** commit'ler yalnızca senin git kimliğinle atılır. `Co-Authored-By`, `Generated with Claude` ve `Claude-Session` satırları çıkmaz. `check-commit.sh` hook'u bunu her commit'te zorlar; modelin kuralı hatırlamasına bırakılmaz.
 - **Kod:** fonksiyonel ve tekrarsız. Feature blokları `--- START FEATURE: <ad> ---` ile işaretlenir, `MAP.md` bu adlara referans verir. Az yorum, yalnızca "neden" açık değilse; önemli feature bloklarına işaretin altında en fazla 3 satır. `TODO` kodda kalabilir; faz kapanışı hepsini listeler, her biri ya biter ya kutucuğa dönüşür.
 - **Tahmin değil, gerçek:** repoda yeni kullanılan API, flag veya config anahtarı önce sabitlenmiş sürümde doğrulanır; özet doğrulananla varsayılanı ayırır.
-- **Planlama:** `PROJECT.md`'deki her ana akış "çalıştı"nın neye benzediğini söyler; kutucuklar `Uses:` / `Produces:` taşır, böylece temiz oturum komşu kutucukların adlarını bilir.
+- **Planlama:** `PROJECT.md`'deki her ana akış "çalıştı"nın neye benzediğini söyler; kutucuklar `Uses:` / `Produces:` taşır, böylece temiz oturum komşu kutucukların adlarını bilir. Kutucuklar dikey dilimdir: katman katman değil, tek bir dar davranış tüm katmanlardan geçer.
 
 ## Model dağılımı
 
@@ -92,7 +92,7 @@ Mutfak mantığı: baş şefi havuç doğramaya göndermezsin. Pahalı model kı
 | `architect` | Opus / high, ≤ 20 tur | todo.md taslağını ve faz planlarını yazar; salt okunur | Kurulumun 4. adımı, yeni faz veya tek commit'e sığmayan kutucuk. Her kutucukta değil: plan zaten todo.md |
 | `plan-reviewer` | Sonnet / medium, ≤ 8 tur, CLAUDE.md'siz | Planı sabit bir listeye göre denetler: kapsam, kararlar, kutucuk boyutu, `Uses`/`Produces`, faz kapanışı | architect her plan ürettiğinde; bir düzeltme turu, sonra sen karar verirsin |
 | `test-runner` | Haiku / medium | Test, format ve lint çalıştırır; her komutun çıkış kodunu ve yalnızca hataları bildirir | Her commit öncesi; sıfır olmayan çıkış kodu commit'i durdurur |
-| `security-reviewer` | Opus / high, ≤ 15 tur, CLAUDE.md'siz | Kodu `security.md`'ye göre inceler; dosya değiştiremez (Bash yok) | Kutucuk başına yalnızca sır, giriş, token, ödeme kodunda, yıkıcı işlemlerde ve dışarıdan gelen metinde; faz kapanışında tüm faz için bir kez (kişisel veri ve silme dahil) |
+| `security-reviewer` | Opus / high, ≤ 15 tur, CLAUDE.md'siz | Kodu `security.md`'ye ve `PROJECT.md`'deki güven notlarına göre inceler; dosya değiştiremez (Bash yok) | Kutucuk başına yalnızca sır, giriş, token, ödeme kodunda, yıkıcı işlemlerde ve dışarıdan gelen metinde; faz kapanışında tüm faz için bir kez (kişisel veri ve silme dahil) |
 
 `maxTurns` bir ajanın ne kadar çalışabileceğini sınırlar; sınıra gelince yarım sonuç döner ve kaldığı yerden devam ettirilebilir. `omitClaudeMd` ajanı CLAUDE.md'siz başlatır (her çağrıda yaklaşık 2k token); yola bağlı kurallar eşleşen dosyayı okuyunca yine yüklenir.
 
