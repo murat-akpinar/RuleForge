@@ -18,6 +18,10 @@ paths:
 - Performance work: measure first, then fix the biggest cause. Keep a change only if it is clearly faster and every test still passes; **Verification** shows the times before and after.
 - The summary's **Verification** shows both runs: `<test command> → FAILED: <assertion message>`, then `<test command> → ok`.
 
+## Not breaking what works
+- Before changing the behaviour or signature of a function, type or endpoint that other code uses, find every use of it (`git grep`) and check that a test covers each.
+- A use without a test first gets one that pins what it does today. This test is green before the change, the one exception to red first, and its expected value is the current output; if that output looks wrong, ask instead of pinning it. It stays green after the change.
+
 ## Finding the cause of a bug
 - Before any theory, have one command that shows the reported symptom itself, not a nearby failure, and run it. If none can be built, say what you tried and ask; don't fix blind.
 - When the cause isn't evident from that output, write down 2-3 possible causes, each with what would prove it wrong, and test them one at a time. A fix starts from a confirmed cause.

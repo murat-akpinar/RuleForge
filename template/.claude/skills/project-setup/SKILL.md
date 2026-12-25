@@ -42,7 +42,7 @@ Order, adding what each type guide lists under **Decisions**:
 4. **Data.** What is stored, where and for how long. Skip if nothing is.
 5. **Dev loop.** The build, run, test and lint commands and where they run.
 
-Write the build/run, test, format and lint commands into the **Commands** section of `CLAUDE.md`; no `<filled in during setup>` placeholders may remain there. Fill in the **Components** table and the **Decisions** list in `docs/PROJECT.md`. Also fill the `case` block in `.claude/hooks/format-file.sh` with one line per file type, using the same formatter as the Commands section; it must run on the host, so if the formatter lives only in a container, leave the block empty.
+Write the build/run, test, format and lint commands into the **Commands** section of `CLAUDE.md`; no `<filled in during setup>` placeholders may remain there. The Test command runs every test in the project, not a subset: it is what shows that a new box broke an old feature. Fill in the **Components** table and the **Decisions** list in `docs/PROJECT.md`. Also fill the `case` block in `.claude/hooks/format-file.sh` with one line per file type, using the same formatter as the Commands section; it must run on the host, so if the formatter lives only in a container, leave the block empty.
 
 ## 3. Skeleton
 Add the stack's build output and dependency directories (`target/`, `node_modules/`, `dist/`…) to `.gitignore` first: every commit is `git add -A`.
