@@ -122,10 +122,21 @@ Not installed by the template; add them yourself in Claude Code:
 |---|---|---|
 | [superpowers](https://github.com/obra/superpowers) | Brainstorm → plan → execute skills, TDD and debugging discipline | `/plugin install superpowers@claude-plugins-official` |
 | [ponytail](https://github.com/DietrichGebert/ponytail) | "Lazy senior dev" mode: YAGNI, stdlib first, shortest working diff | `/plugin marketplace add DietrichGebert/ponytail` then `/plugin install ponytail@ponytail` |
+| [caveman](https://github.com/JuliusBrussee/caveman) | Shorter answers to save tokens; changes how Claude talks, not the code it writes | `/plugin marketplace add JuliusBrussee/caveman` then `/plugin install caveman@caveman` |
 | security-guidance | Warns about risky patterns while editing | `/plugin install security-guidance@claude-plugins-official` |
 | frontend-design | Guidance for distinctive UI work | `/plugin install frontend-design@claude-plugins-official` |
+| claude-security | Security scan of the whole repo or a diff, with suggested patches | `/plugin install claude-security@claude-plugins-official` |
+| hookify | Turns "never do this" into a hook rule | `/plugin install hookify@claude-plugins-official` |
+| mattpocock-skills | TDD, bug diagnosis and plan-grilling skills | `/plugin install mattpocock-skills@claude-plugins-official` |
+| feature-dev | Guided flow for a large, multi-file feature | `/plugin install feature-dev@claude-plugins-official` |
+| pr-review-toolkit | Specialised PR reviewers: silent failures, test coverage, type design | `/plugin install pr-review-toolkit@claude-plugins-official` |
+| commit-commands | `/commit`, `/commit-push-pr`, `/clean_gone` | `/plugin install commit-commands@claude-plugins-official` |
+| claude-md-management | Audits and updates `CLAUDE.md` files | `/plugin install claude-md-management@claude-plugins-official` |
+| claude-code-setup | Suggests hooks, skills and plugins for a project | `/plugin install claude-code-setup@claude-plugins-official` |
+| rust-analyzer-lsp | Rust errors and types visible to Claude; needs the `rust-analyzer` binary | `/plugin install rust-analyzer-lsp@claude-plugins-official` |
+| gopls-lsp | The same for Go; needs the `gopls` binary | `/plugin install gopls-lsp@claude-plugins-official` |
 
-Watch for overlap: superpowers brings its own planning and execution flow, which competes with `project-setup` and `architect`. When two instructions conflict, Claude picks one arbitrarily. If you install it, let the template's flow own setup and phase planning. Its `subagent-driven-development` and `dispatching-parallel-agents` skills spawn agents per task, which leads to long waits and high token use; `settings.json` denies both. Skills of an enabled plugin also add their descriptions to each request, used or not (`/usage` shows the cost), and `skillOverrides` does not apply to plugin skills: disable the plugins you don't use in `/plugin`.
+Watch for overlap: superpowers brings its own planning and execution flow, which competes with `project-setup` and `architect`. When two instructions conflict, Claude picks one arbitrarily. If you install it, let the template's flow own setup and phase planning. `feature-dev` plans features its own way too, and `/commit` skips the box's review, `MAP.md` and CHANGELOG steps: inside a box, follow the template's workflow. caveman also loads into subagents, so their reports may get shorter. superpowers' `subagent-driven-development` and `dispatching-parallel-agents` skills spawn agents per task, which leads to long waits and high token use; `settings.json` denies both. Skills of an enabled plugin also add their descriptions to each request, used or not (`/usage` shows the cost), and `skillOverrides` does not apply to plugin skills: disable the plugins you don't use in `/plugin`.
 
 ## Requirements
 

@@ -122,10 +122,21 @@ Bilinmesi gerekenler:
 |---|---|---|
 | [superpowers](https://github.com/obra/superpowers) | Beyin fırtınası → plan → uygulama skill'leri, TDD ve hata ayıklama disiplini | `/plugin install superpowers@claude-plugins-official` |
 | [ponytail](https://github.com/DietrichGebert/ponytail) | "Tembel kıdemli geliştirici" modu: YAGNI, önce standart kütüphane, en kısa çalışan değişiklik | `/plugin marketplace add DietrichGebert/ponytail` sonra `/plugin install ponytail@ponytail` |
+| [caveman](https://github.com/JuliusBrussee/caveman) | Token tasarrufu için daha kısa cevaplar; yazılan kodu değil, Claude'un konuşmasını değiştirir | `/plugin marketplace add JuliusBrussee/caveman` sonra `/plugin install caveman@caveman` |
 | security-guidance | Düzenleme sırasında riskli kalıplar için uyarır | `/plugin install security-guidance@claude-plugins-official` |
 | frontend-design | Özgün arayüz tasarımı için rehberlik | `/plugin install frontend-design@claude-plugins-official` |
+| claude-security | Tüm repoda ya da bir diff'te güvenlik taraması, yama önerileriyle | `/plugin install claude-security@claude-plugins-official` |
+| hookify | "Bunu asla yapma" isteğini hook kuralına çevirir | `/plugin install hookify@claude-plugins-official` |
+| mattpocock-skills | TDD, hata teşhisi ve plan sorgulama skill'leri | `/plugin install mattpocock-skills@claude-plugins-official` |
+| feature-dev | Büyük, çok dosyalı özellik için yönlendirmeli akış | `/plugin install feature-dev@claude-plugins-official` |
+| pr-review-toolkit | Uzmanlaşmış PR incelemesi: sessiz hatalar, test kapsamı, tip tasarımı | `/plugin install pr-review-toolkit@claude-plugins-official` |
+| commit-commands | `/commit`, `/commit-push-pr`, `/clean_gone` | `/plugin install commit-commands@claude-plugins-official` |
+| claude-md-management | `CLAUDE.md` dosyalarını denetler ve günceller | `/plugin install claude-md-management@claude-plugins-official` |
+| claude-code-setup | Projeye uygun hook, skill ve plugin önerir | `/plugin install claude-code-setup@claude-plugins-official` |
+| rust-analyzer-lsp | Rust hataları ve tipleri Claude'a görünür; `rust-analyzer` programı gerekir | `/plugin install rust-analyzer-lsp@claude-plugins-official` |
+| gopls-lsp | Aynısının Go için olanı; `gopls` programı gerekir | `/plugin install gopls-lsp@claude-plugins-official` |
 
-Çakışmaya dikkat: superpowers kendi planlama ve uygulama akışını getirir, bu `project-setup` ve `architect` ile yarışır. İki talimat çeliştiğinde Claude birini rastgele seçer. Kurarsan kurulumu ve faz planlamasını şablonun akışına bırak. `subagent-driven-development` ve `dispatching-parallel-agents` skill'leri her görev için ajan açar; bu uzun beklemeye ve yüksek token harcamasına yol açar, `settings.json` ikisini de engeller. Etkin bir eklentinin skill'leri, kullanılsa da kullanılmasa da açıklamalarını her isteğe ekler (maliyeti `/usage` gösterir) ve `skillOverrides` eklenti skill'lerine uygulanmaz: kullanmadığın eklentileri `/plugin` menüsünden kapat.
+Çakışmaya dikkat: superpowers kendi planlama ve uygulama akışını getirir, bu `project-setup` ve `architect` ile yarışır. İki talimat çeliştiğinde Claude birini rastgele seçer. Kurarsan kurulumu ve faz planlamasını şablonun akışına bırak. `feature-dev` de özellikleri kendi yöntemiyle planlar; `/commit` ise kutucuğun review, `MAP.md` ve CHANGELOG adımlarını atlar: kutucuk içinde şablonun iş akışını izle. caveman alt ajanlara da yüklenir, raporları kısalabilir. superpowers'ın `subagent-driven-development` ve `dispatching-parallel-agents` skill'leri her görev için ajan açar; bu uzun beklemeye ve yüksek token harcamasına yol açar, `settings.json` ikisini de engeller. Etkin bir eklentinin skill'leri, kullanılsa da kullanılmasa da açıklamalarını her isteğe ekler (maliyeti `/usage` gösterir) ve `skillOverrides` eklenti skill'lerine uygulanmaz: kullanmadığın eklentileri `/plugin` menüsünden kapat.
 
 ## Gereksinimler
 
