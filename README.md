@@ -114,6 +114,18 @@ Good to know:
 - `test-runner` needs `Bash`; only its instructions keep it from changing files. The other agents are read-only by tool list, which Claude Code enforces.
 - Why these choices: the docs recommend Haiku for simple subagent jobs, Sonnet for most coding and the stronger model only for architecture and review, `medium` for scoped day-to-day work and `high` where verification matters. A subagent on the same model gives a fresh pair of eyes, not a smarter answer, so `security-reviewer` runs on a model above the one that wrote the code. `plan-reviewer` only runs a mechanical checklist, so Sonnet is enough there.
 
+## Built-in commands
+
+These come with Claude Code; nothing to install.
+
+| Command | When | What it does |
+|---|---|---|
+| `/code-review` | Before a commit or PR | Looks for bugs in the changed code; `--fix` applies the fixes. The template already runs it in every box that changes source |
+| `/simplify` | After writing code | Simplifies the changed code and edits the files; doesn't look for bugs. Inside a box, run it before the review: a later source change needs a new review |
+| `/security-review` | Before a commit or PR | Looks for vulnerabilities in the changed code. The template's own `security-reviewer` covers security-sensitive boxes and every phase closure |
+| `/loop`, `/schedule` | Repeated work | `/loop 5m <command>` inside the session, `/schedule` in the cloud |
+| `/init` | An existing project without a `CLAUDE.md` | Scans the repo and writes a `CLAUDE.md`. Not needed here: the template brings its own |
+
 ## Optional plugins
 
 Not installed by the template; add them yourself in Claude Code:

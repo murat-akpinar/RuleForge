@@ -114,6 +114,18 @@ Bilinmesi gerekenler:
 - `test-runner` `Bash` kullanmak zorunda; dosya değiştirmemesi yalnızca talimatla sağlanır. Diğer ajanlar araç listesiyle salt okunur, bunu Claude Code zorlar.
 - Neden bu seçimler: dokümanlar basit alt ajan işleri için Haiku'yu, kodun çoğu için Sonnet'i, güçlü modeli yalnızca mimari ve inceleme için önerir; kapsamı belli günlük işte `medium`, doğrulamanın önemli olduğu yerde `high`. Aynı modeldeki alt ajan daha akıllı cevap değil, sadece taze bir göz verir; bu yüzden `security-reviewer` kodu yazandan daha güçlü modelde çalışır. `plan-reviewer` yalnızca mekanik bir kontrol listesi uyguladığı için orada Sonnet yeterli.
 
+## Hazır komutlar
+
+Claude Code ile gelir, kurulum gerekmez.
+
+| Komut | Ne zaman | Ne yapar |
+|---|---|---|
+| `/code-review` | Commit ya da PR öncesi | Değişen kodda hata arar; `--fix` düzeltmeleri uygular. Şablon bunu kaynak kodu değiştiren her kutucukta zaten çalıştırır |
+| `/simplify` | Kod yazdıktan sonra | Değişen kodu sadeleştirir ve dosyaları düzenler; hata aramaz. Kutucuk içinde review'dan önce çalıştır: kaynak sonradan değişirse yeni review gerekir |
+| `/security-review` | Commit ya da PR öncesi | Değişen kodda güvenlik açığı arar. Güvenlikle ilgili kutucuklara ve her faz kapanışına şablonun kendi `security-reviewer` ajanı zaten bakar |
+| `/loop`, `/schedule` | Tekrarlı iş | `/loop 5m <komut>` oturum içinde, `/schedule` bulutta |
+| `/init` | `CLAUDE.md`'si olmayan mevcut projede | Repoyu tarar, `CLAUDE.md` yazar. Burada gerekmez: şablon kendi dosyasını getirir |
+
 ## İsteğe bağlı plugin'ler
 
 Şablon bunları kurmaz; Claude Code içinde kendin eklersin:
