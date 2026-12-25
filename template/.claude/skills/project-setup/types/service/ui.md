@@ -19,7 +19,7 @@ If the project has its own design rules or component library, those win.
 - Reuse the existing component. A change to one applies to its sibling pages too.
 
 ## Behaviour
-- No layout shift: space is reserved for loading, hover, selected and error states.
+- No layout shift: the loading placeholder has the shape of the rows it stands for, and hover, selected and field error styles move nothing. Once loaded, a container is as tall as its content: no fixed height that leaves a filtered or failed list mostly blank.
 - Loading, empty and failed are three different states. The empty one never flashes while loading, and says what to do next.
 - Modals are never nested.
 - Tabs, filters and pagination live in the URL, so a view survives a refresh and can be shared. Personal data and tokens don't go there.
