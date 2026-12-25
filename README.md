@@ -39,7 +39,7 @@ Setup also asks for the project's type. The core (workflow, hooks, agents, secur
 
 | Type | For | Adds |
 |---|---|---|
-| `service` | web app, API, worker | nginx + containers, `docker.md`, `web.md`, `.env.example`, a `verify-flow` skill that drives each core flow end to end |
+| `service` | web app, API, worker | nginx + containers, `docker.md`, `web.md`, `ui.md` (with a frontend), `.env.example`, a `verify-flow` skill that drives each core flow end to end |
 | `local` | CLI, TUI, library, desktop | the `tui-snapshot` skill for a terminal UI |
 | `scripts` | shell, Ansible, Jenkins, Terraform | `scripts.md`: dry run, undo, disposable test target |
 
@@ -60,7 +60,7 @@ The type packs live in `.claude/skills/project-setup/types/` and stay after setu
 | `.claude/skills/project-setup/types/` | The type packs (table above) |
 | `.claude/rules/security.md` | Loaded only when source files are touched: OWASP, secrets, logging, input validation, SonarQube |
 | `.claude/rules/reliability.md` | Loaded with source files: timeouts and capped retries on outbound calls |
-| `.claude/rules/testing.md` | Loaded with source files: a valid failing test before the code, expected values and mocks taken from an independent source, edge paths, parity with a reference tool, exit paths, measured performance work |
+| `.claude/rules/testing.md` | Loaded with source files: a valid failing test before the code, expected values and mocks taken from an independent source, finding a bug's cause before fixing it, edge paths, parity with a reference tool, exit paths, measured performance work |
 | `.claude/rules/state.md` | Loaded with source files: which transitions reset a state field, stale background work, selection by identity |
 | `.claude/rules/database.md` | Loaded with migration, model and SQL files: never edit an applied migration, backward-compatible steps, N+1, backups |
 | `.claude/skills/project-setup/` | The setup flow that runs the decision phase |

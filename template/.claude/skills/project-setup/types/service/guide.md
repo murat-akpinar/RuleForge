@@ -4,7 +4,7 @@ Web app, API or worker that runs in containers behind nginx.
 **Check:** `docker compose version`; if it fails, stop and say to install Docker with the compose plugin.
 
 **Copy** (from this folder):
-- `docker.md`, `web.md` → `.claude/rules/`
+- `docker.md`, `web.md` → `.claude/rules/`; with a frontend also `ui.md`
 - `env.example` → `.env.example`
 - `dockerignore` → `.dockerignore`
 - `verify-flow.md` → `.claude/skills/verify-flow/SKILL.md`, once the dev loop is decided: fill in `<browser check command>`, or delete the "With a frontend" line if there is no frontend

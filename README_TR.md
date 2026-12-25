@@ -39,7 +39,7 @@ Kurulum projenin türünü de sorar. Çekirdek (iş akışı, hook'lar, ajanlar,
 
 | Tür | Ne için | Eklediği |
 |---|---|---|
-| `service` | web uygulaması, API, worker | nginx + container'lar, `docker.md`, `web.md`, `.env.example`, her ana akışı uçtan uca çalıştıran `verify-flow` skill'i |
+| `service` | web uygulaması, API, worker | nginx + container'lar, `docker.md`, `web.md`, `ui.md` (frontend varsa), `.env.example`, her ana akışı uçtan uca çalıştıran `verify-flow` skill'i |
 | `local` | CLI, TUI, kütüphane, masaüstü | terminal arayüzü varsa `tui-snapshot` skill'i |
 | `scripts` | shell, Ansible, Jenkins, Terraform | `scripts.md`: dry-run, geri alma, tek kullanımlık test hedefi |
 
@@ -60,7 +60,7 @@ Tür paketleri `.claude/skills/project-setup/types/` altında durur ve kurulumda
 | `.claude/skills/project-setup/types/` | Tür paketleri (yukarıdaki tablo) |
 | `.claude/rules/security.md` | Yalnızca kaynak dosyalara dokunulurken yüklenir: OWASP, sırlar, loglama, girdi doğrulama, SonarQube |
 | `.claude/rules/reliability.md` | Kaynak dosyalarla yüklenir: dış çağrılarda timeout ve tekrar sınırı |
-| `.claude/rules/testing.md` | Kaynak dosyalarla yüklenir: koddan önce geçerli şekilde kırmızı test, bağımsız kaynaktan alınan beklenen değer ve mock, kenar durumlar, referans araçla uyum, çıkış yolları, ölçümlü performans işi |
+| `.claude/rules/testing.md` | Kaynak dosyalarla yüklenir: koddan önce geçerli şekilde kırmızı test, bağımsız kaynaktan alınan beklenen değer ve mock, düzeltmeden önce hatanın nedenini bulma, kenar durumlar, referans araçla uyum, çıkış yolları, ölçümlü performans işi |
 | `.claude/rules/state.md` | Kaynak dosyalarla yüklenir: bir state alanını hangi geçişlerin sıfırladığı, eskimiş arka plan işi, seçimin kimlikle tutulması |
 | `.claude/rules/database.md` | Migration, model ve SQL dosyalarıyla yüklenir: uygulanmış migration düzenlenmez, geriye uyumlu adımlar, N+1, yedek |
 | `.claude/skills/project-setup/` | Karar fazını yürüten kurulum akışı |

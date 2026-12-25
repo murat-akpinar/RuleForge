@@ -9,13 +9,20 @@ paths:
 # Testing
 
 ## Red first
-- A box that adds or changes behaviour, every fix and every review finding starts with a test that fails. Production code is not touched before that failure is seen.
+- A box that adds or changes behaviour, every fix and every review finding about behaviour starts with a test that fails. Production code is not touched before that failure is seen.
 - Valid red: the test compiled and ran, and it fails for the reason the box is about, which its assertion message shows. A test written but not run is not red. Neither is one that fails on a syntax error, a broken setup or a missing dependency: fix that and run it again.
 - The expected value comes from outside the code under test: a literal worked out by hand, the spec, a reference tool. A test that recomputes it the way the code does goes red first too, and then can never disagree with the code.
+- A test drives the behaviour through the public interface, not private functions or internal calls: a refactor that keeps the behaviour breaks no test.
 - A mock returns or raises only what the real dependency does, taken from a recorded response, its docs or its types. Mock at the project's boundary, not between its own modules.
 - Boxes with no behaviour (config, docs, the skeleton) need no red.
 - Performance work: measure first, then fix the biggest cause. Keep a change only if it is clearly faster and every test still passes; **Verification** shows the times before and after.
 - The summary's **Verification** shows both runs: `<test command> → FAILED: <assertion message>`, then `<test command> → ok`.
+
+## Finding the cause of a bug
+- Before any theory, have one command that shows the reported symptom itself, not a nearby failure, and run it. If none can be built, say what you tried and ask; don't fix blind.
+- When the cause isn't evident from that output, write down 2-3 possible causes, each with what would prove it wrong, and test them one at a time. A fix starts from a confirmed cause.
+- For an intermittent failure, first raise its rate (loop it, add load, narrow the timing); a single green run proves nothing.
+- Temporary debug output carries one tag, `[DEBUG-<box>]`, and `git grep --untracked -nF "[DEBUG-" -- . ':!.claude'` is empty before the commit.
 
 ## What the tests reach
 - Edge paths, not only the acceptance example: empty, missing, too long, the object deleted while shown, and every transition `state.md` lists.
