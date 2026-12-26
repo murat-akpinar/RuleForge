@@ -1,6 +1,6 @@
 <p align="center"><img src="img/logo.png" alt="RuleForge" width="720"></p>
 
-![Claude Code](https://img.shields.io/badge/claude_code-2.1%2B-D97757?logo=anthropic&logoColor=ffffff)
+![Claude Code](https://img.shields.io/badge/claude_code-2.1.271%2B-D97757?logo=anthropic&logoColor=ffffff)
 ![git-cliff](https://img.shields.io/badge/changelog-git--cliff-000000)
 
 # RuleForge
@@ -145,11 +145,11 @@ Claude Code ile gelir, kurulum gerekmez.
 | rust-analyzer-lsp | Rust hataları ve tipleri Claude'a görünür; `rust-analyzer` programı gerekir | `/plugin install rust-analyzer-lsp@claude-plugins-official` |
 | gopls-lsp | Aynısının Go için olanı; `gopls` programı gerekir | `/plugin install gopls-lsp@claude-plugins-official` |
 
-Çakışmaya dikkat: superpowers kendi planlama ve uygulama akışını getirir, bu `project-setup` ve `architect` ile yarışır. ponytail tek küçük kontrol ister, `testing.md` daha fazlasını. `CLAUDE.md` böyle bir çelişkide şablon kurallarının kazandığını söyler; o satır olmasa Claude birini rastgele seçerdi. `feature-dev` de özellikleri kendi yöntemiyle planlar; `/commit` ise kutucuğun review, `MAP.md` ve CHANGELOG adımlarını atlar: kutucuk içinde şablonun iş akışını izle. caveman alt ajanlara da yüklenir, raporları kısalabilir. superpowers'ın `subagent-driven-development` ve `dispatching-parallel-agents` skill'leri her görev için ajan açar; bu uzun beklemeye ve yüksek token harcamasına yol açar, `settings.json` ikisini de engeller. Etkin bir eklentinin skill'leri, kullanılsa da kullanılmasa da açıklamalarını her isteğe ekler (maliyeti `/usage` gösterir) ve `skillOverrides` eklenti skill'lerine uygulanmaz: kullanmadığın eklentileri `/plugin` menüsünden kapat.
+Çakışmaya dikkat: superpowers kendi planlama ve uygulama akışını getirir, bu `project-setup` ve `architect` ile yarışır. ponytail tek küçük kontrol ister, `testing.md` daha fazlasını. `CLAUDE.md` böyle bir çelişkide şablon kurallarının kazandığını söyler; o satır olmasa Claude birini rastgele seçerdi. `feature-dev` de özellikleri kendi yöntemiyle planlar; `/commit` ise kutucuğun review, `MAP.md` ve CHANGELOG adımlarını atlar: kutucuk içinde şablonun iş akışını izle. mattpocock-skills kendi `code-review` skill'ini getirir; o yalnızca commit'lenmiş değişikliklere bakar ve ajan açar, şablon ise commit'ten önce yerleşik olanı kullanır. Aynı eklentinin `domain-modeling` skill'i kararları `docs/adr/` altında tutar, şablon `docs/decisions/` altında. caveman alt ajanlara da yüklenir, raporları kısalabilir. superpowers'ın `subagent-driven-development` ve `dispatching-parallel-agents` skill'leri her görev için ajan açar; bu uzun beklemeye ve yüksek token harcamasına yol açar, `settings.json` ikisini de engeller. Etkin bir eklentinin skill'leri, kullanılsa da kullanılmasa da açıklamalarını her isteğe ekler (maliyeti `/usage` gösterir) ve `skillOverrides` eklenti skill'lerine uygulanmaz: kullanmadığın eklentileri `/plugin` menüsünden kapat.
 
 ## Gereksinimler
 
-- Claude Code 2.1+ (`.claude/rules/` ve `paths:` desteği için)
+- Claude Code 2.1.271+ (`omitClaudeMd` için; eski sürümler bu alanı yok sayar ve o ajanlara da CLAUDE.md'yi yükler)
 - Tür araçları: Docker Compose v2+ (`service`), `tmux` (terminal arayüzü), linter'lar (`scripts`)
 - [git-cliff](https://git-cliff.org)
 - Hook için `bash` (Windows'ta Git for Windows ile gelen Git Bash)

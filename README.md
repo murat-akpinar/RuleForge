@@ -1,6 +1,6 @@
 <p align="center"><img src="img/logo.png" alt="RuleForge" width="720"></p>
 
-![Claude Code](https://img.shields.io/badge/claude_code-2.1%2B-D97757?logo=anthropic&logoColor=ffffff)
+![Claude Code](https://img.shields.io/badge/claude_code-2.1.271%2B-D97757?logo=anthropic&logoColor=ffffff)
 ![git-cliff](https://img.shields.io/badge/changelog-git--cliff-000000)
 
 # RuleForge
@@ -145,11 +145,11 @@ Not installed by the template; add them yourself in Claude Code:
 | rust-analyzer-lsp | Rust errors and types visible to Claude; needs the `rust-analyzer` binary | `/plugin install rust-analyzer-lsp@claude-plugins-official` |
 | gopls-lsp | The same for Go; needs the `gopls` binary | `/plugin install gopls-lsp@claude-plugins-official` |
 
-Watch for overlap: superpowers brings its own planning and execution flow, which competes with `project-setup` and `architect`. ponytail asks for one small check where `testing.md` asks for more. `CLAUDE.md` says the template's rules win in such a conflict; without that line Claude would pick one arbitrarily. `feature-dev` plans features its own way too, and `/commit` skips the box's review, `MAP.md` and CHANGELOG steps: inside a box, follow the template's workflow. caveman also loads into subagents, so their reports may get shorter. superpowers' `subagent-driven-development` and `dispatching-parallel-agents` skills spawn agents per task, which leads to long waits and high token use; `settings.json` denies both. Skills of an enabled plugin also add their descriptions to each request, used or not (`/usage` shows the cost), and `skillOverrides` does not apply to plugin skills: disable the plugins you don't use in `/plugin`.
+Watch for overlap: superpowers brings its own planning and execution flow, which competes with `project-setup` and `architect`. ponytail asks for one small check where `testing.md` asks for more. `CLAUDE.md` says the template's rules win in such a conflict; without that line Claude would pick one arbitrarily. `feature-dev` plans features its own way too, and `/commit` skips the box's review, `MAP.md` and CHANGELOG steps: inside a box, follow the template's workflow. mattpocock-skills has its own `code-review`, which looks only at committed changes and spawns agents, while the template uses the built-in one before the commit; its `domain-modeling` keeps decisions in `docs/adr/`, the template in `docs/decisions/`. caveman also loads into subagents, so their reports may get shorter. superpowers' `subagent-driven-development` and `dispatching-parallel-agents` skills spawn agents per task, which leads to long waits and high token use; `settings.json` denies both. Skills of an enabled plugin also add their descriptions to each request, used or not (`/usage` shows the cost), and `skillOverrides` does not apply to plugin skills: disable the plugins you don't use in `/plugin`.
 
 ## Requirements
 
-- Claude Code 2.1+ (for `.claude/rules/` and `paths:`)
+- Claude Code 2.1.271+ (for `omitClaudeMd`; older versions ignore it and load CLAUDE.md into those agents too)
 - Type tools: Docker Compose v2+ (`service`), `tmux` (terminal UI), linters (`scripts`)
 - [git-cliff](https://git-cliff.org)
 - `bash` for the hook (on Windows, Git Bash, which comes with Git for Windows)

@@ -34,7 +34,7 @@ A file or module is created only when the project needs it, not up front.
 
 ## Code style
 - Write functionally: small, pure functions. Side effects (I/O, DB, HTTP) are gathered at the edges.
-- No duplication. Before writing something new, check the **Shared helpers** section of `docs/MAP.md`; if something already does the job, use it.
+- Reuse before writing: check the **Shared helpers** section of `docs/MAP.md`; if something already does the job, use it. A block needed a third time becomes a shared helper.
 - Few comments. Write one only when **why** the code is the way it is isn't obvious. No comments that restate the code, no section banners, no docstrings that repeat the signature.
 - Feature blocks are marked; the name is English and kebab-case, spelled exactly as in `docs/MAP.md`. For an important block (auth, payments, data deletion, a non-obvious algorithm), up to 3 lines under the START marker say why it exists and what must not break:
   ```
@@ -73,7 +73,7 @@ Where an installed plugin's instructions disagree with this file or `.claude/rul
    - another box's work: add it to `docs/todo.md` as a box in the same format, in the phase it belongs to and above that phase's closure box.
    What can't be tried here is still named as an assumption under **Verification**.
 2. Verify: build works, acceptance criteria met, `test-runner` reports exit 0 for tests, format and lint. If any one fails, no commit. Never weaken, skip or delete a test to make it pass; if the test itself is wrong, say why and ask me. Changing what a test from an earlier box expects, or deleting one, always needs my approval before the commit, also when this box changes that behaviour on purpose: show the old and new expectation and why. The same goes for checks: a lint config change or a new suppression (`# noqa`, `eslint-disable`), test skip (`it.skip`, `#[ignore]`) or coverage/scanner exclusion needs my approval, which `guard-checks.sh` asks for; fix the code instead.
-3. Review, once verify passes and only for a box that changes source: run the `code-review` skill over the box's diff, then compare the diff with the box's text and Acceptance lines yourself: something missing, or added without being asked for, is a finding too. Reproduce each behaviour finding with a failing test before changing code (`testing.md`), fix the real ones, verify again, then run `touch .reviewed` as its own command. `check-commit.sh` blocks a `feat`/`fix`/`refactor`/`perf` commit while a changed source file is newer than that file.
+3. Review, once verify passes and only for a box that changes source: run the built-in `code-review` skill (not a plugin's skill of the same name) over the box's diff, then compare the diff with the box's text and Acceptance lines yourself: something missing, or added without being asked for, is a finding too. Reproduce each behaviour finding with a failing test before changing code (`testing.md`), fix the real ones, verify again, then run `touch .reviewed` as its own command. `check-commit.sh` blocks a `feat`/`fix`/`refactor`/`perf` commit while a changed source file is newer than that file.
 4. Mark the box `[x]`, update `docs/MAP.md`. Check:
    `git grep --untracked -n "START FEATURE:" -- . ':!.claude' ':!docs' ':!CLAUDE.md' ':!CHANGELOG.md'`
    every name in the output must appear in MAP.
@@ -105,7 +105,7 @@ Where an installed plugin's instructions disagree with this file or `.claude/rul
 The last box of every phase is the security and test closure; it cannot be skipped, and the next phase does not start before it passes. Its commit title is `chore: close phase N`; the next closure's scans start at that commit. No tag is created at a phase end.
 
 Besides its gates, the closure re-checks the phase's work (`r` = the previous `chore: close phase` commit, or the root):
-- `code-review` over `git diff $r..HEAD`; real findings are fixed or turned into boxes before the closure commit.
+- The built-in `code-review` over `git diff $r..HEAD`; real findings are fixed or turned into boxes before the closure commit.
 - Recurring kinds: group this phase's findings and `fix` commits (`git log $r..HEAD --grep='^fix' --format='%s%n%b'`) by kind. A kind seen twice gets a mechanism proposal, not another rule line: a lint setting (function length, a banned call), a type that makes the wrong value unrepresentable, a shared test helper or a hook. I decide; don't add it yourself.
 - Lessons that would help other projects: if `CLAUDE.local.md` names a notes folder, offer them as notes there.
 - The summary lists what was re-checked and what was not.
