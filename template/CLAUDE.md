@@ -112,13 +112,13 @@ Besides its gates, the closure re-checks the phase's work (`r` = the previous `c
 - The summary lists what was re-checked and what was not.
 
 ## Release
-Only when I say the project is complete, or ask for a release; never on your own, and never in an unattended run. The version is never made up:
-- First release: I give the number (`v1.0.0`). `git cliff --tag v1.0.0 -o CHANGELOG.md`
-- Later releases: `v="$(git cliff --bumped-version)"` and `git cliff --bump -o CHANGELOG.md`; show me `$v` before tagging.
+Only when I say the project is complete, or ask for a release; never on your own, and never in an unattended run. The version is never made up. Write the number itself wherever `<version>` stands: a shell variable is gone by the next Bash call.
+- First release: I give the number (e.g. `v1.0.0`). `git cliff --tag <version> -o CHANGELOG.md`
+- Later releases: `git cliff --bumped-version` prints the number; show it to me before tagging, then `git cliff --bump -o CHANGELOG.md`.
 ```
 git add CHANGELOG.md
-git commit -m "chore: release $v"
-git tag -a "$v" -m "$v"   # annotated: --follow-tags pushes only annotated tags
+git commit -m "chore: release <version>"
+git tag -a "<version>" -m "<version>"   # annotated: --follow-tags pushes only annotated tags
 git push --follow-tags
 ```
 
