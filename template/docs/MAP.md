@@ -1,6 +1,6 @@
 # Project Map
 
-Bookmarks. Updated in the same commit whenever a file is added, moved or deleted, or a new feature marker is opened. Kept short.
+Bookmarks, read in every session: one line per directory, no file or function lists. Updated in the same commit when a directory, a feature marker or a shared helper is added, moved or removed.
 
 ## Directories
 - `<src/...>` → <what it is for>

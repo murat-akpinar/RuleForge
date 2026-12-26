@@ -66,7 +66,7 @@ Tür paketleri `.claude/skills/project-setup/types/` altında durur ve kurulumda
 | `.claude/skills/project-setup/` | Karar fazını yürüten kurulum akışı |
 | `.claude/agents/` | Model ve efor seviyesi tanımlı alt ajanlar (aşağıda) |
 | `docs/PROJECT.md` | Amaç, v1 kapsamı, bilerek kapsam dışı bırakılanlar, kime ve neye güvenildiği |
-| `docs/MAP.md` | Dizinler, feature indeksi, ortak yardımcılar |
+| `docs/MAP.md` | Dizinler (her biri tek satır, her oturumda okunur), feature indeksi, ortak yardımcılar |
 | `docs/todo.md` | Fazlar ve kabul kriterli kutucuklar; her kutucuk model/effort'unu (`Run:`) ve kontrol eden ajanları (`Agents:`) yazar, `architect` seçer |
 | `docs/decisions/` | Altyapı kararları (ADR) |
 | `cliff.toml` | CHANGELOG üretimi |
@@ -96,7 +96,7 @@ Mutfak mantığı: baş şefi havuç doğramaya göndermezsin. Pahalı model kı
 | `test-runner` | Haiku / medium | Test, format ve lint çalıştırır; her komutun çıkış kodunu ve yalnızca hataları bildirir | Her commit öncesi; sıfır olmayan çıkış kodu commit'i durdurur |
 | `security-reviewer` | Opus / high, ≤ 15 tur, CLAUDE.md'siz | Kodu `security.md`'ye ve `PROJECT.md`'deki güven notlarına göre inceler; dosya değiştiremez (Bash yok) | Kutucuk başına yalnızca sır, giriş, token, ödeme kodunda, yıkıcı işlemlerde ve dışarıdan gelen metinde; faz kapanışında tüm faz için bir kez (kişisel veri ve silme dahil) |
 
-`maxTurns` bir ajanın ne kadar çalışabileceğini sınırlar; sınıra gelince yarım sonuç döner ve kaldığı yerden devam ettirilebilir. `omitClaudeMd` ajanı CLAUDE.md'siz başlatır (her çağrıda yaklaşık 2k token); yola bağlı kurallar eşleşen dosyayı okuyunca yine yüklenir.
+`maxTurns` bir ajanın ne kadar çalışabileceğini sınırlar; sınıra gelince yarım sonuç döner ve kaldığı yerden devam ettirilebilir. `omitClaudeMd` ajanı CLAUDE.md'siz başlatır (her çağrıda yaklaşık 3k token); yola bağlı kurallar eşleşen dosyayı okuyunca yine yüklenir.
 
 Kod yazmak bilerek ana oturumda kalır: alt ajan konuşmanın bağlamı olmadan başlar, alana göre (ön yüz, ödeme) bölmek bağlamı parçalar. Ödeme ve giriş kodu ucuz modele verilmez; tam tersine en sıkı incelemeyi alır.
 
@@ -148,7 +148,7 @@ Claude Code ile gelir, kurulum gerekmez.
 | rust-analyzer-lsp | Rust hataları ve tipleri Claude'a görünür; `rust-analyzer` programı gerekir | `/plugin install rust-analyzer-lsp@claude-plugins-official` |
 | gopls-lsp | Aynısının Go için olanı; `gopls` programı gerekir | `/plugin install gopls-lsp@claude-plugins-official` |
 
-Çakışmaya dikkat: superpowers kendi planlama ve uygulama akışını getirir, bu `project-setup` ve `architect` ile yarışır. İki talimat çeliştiğinde Claude birini rastgele seçer. Kurarsan kurulumu ve faz planlamasını şablonun akışına bırak. `feature-dev` de özellikleri kendi yöntemiyle planlar; `/commit` ise kutucuğun review, `MAP.md` ve CHANGELOG adımlarını atlar: kutucuk içinde şablonun iş akışını izle. caveman alt ajanlara da yüklenir, raporları kısalabilir. superpowers'ın `subagent-driven-development` ve `dispatching-parallel-agents` skill'leri her görev için ajan açar; bu uzun beklemeye ve yüksek token harcamasına yol açar, `settings.json` ikisini de engeller. Etkin bir eklentinin skill'leri, kullanılsa da kullanılmasa da açıklamalarını her isteğe ekler (maliyeti `/usage` gösterir) ve `skillOverrides` eklenti skill'lerine uygulanmaz: kullanmadığın eklentileri `/plugin` menüsünden kapat.
+Çakışmaya dikkat: superpowers kendi planlama ve uygulama akışını getirir, bu `project-setup` ve `architect` ile yarışır. ponytail tek küçük kontrol ister, `testing.md` daha fazlasını. `CLAUDE.md` böyle bir çelişkide şablon kurallarının kazandığını söyler; o satır olmasa Claude birini rastgele seçerdi. `feature-dev` de özellikleri kendi yöntemiyle planlar; `/commit` ise kutucuğun review, `MAP.md` ve CHANGELOG adımlarını atlar: kutucuk içinde şablonun iş akışını izle. caveman alt ajanlara da yüklenir, raporları kısalabilir. superpowers'ın `subagent-driven-development` ve `dispatching-parallel-agents` skill'leri her görev için ajan açar; bu uzun beklemeye ve yüksek token harcamasına yol açar, `settings.json` ikisini de engeller. Etkin bir eklentinin skill'leri, kullanılsa da kullanılmasa da açıklamalarını her isteğe ekler (maliyeti `/usage` gösterir) ve `skillOverrides` eklenti skill'lerine uygulanmaz: kullanmadığın eklentileri `/plugin` menüsünden kapat.
 
 ## Gereksinimler
 

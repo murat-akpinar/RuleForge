@@ -66,7 +66,7 @@ The type packs live in `.claude/skills/project-setup/types/` and stay after setu
 | `.claude/skills/project-setup/` | The setup flow that runs the decision phase |
 | `.claude/agents/` | Subagents with their own model and effort level (below) |
 | `docs/PROJECT.md` | Goal, v1 scope, what is deliberately out of scope, who and what is trusted |
-| `docs/MAP.md` | Directories, feature index, shared helpers |
+| `docs/MAP.md` | Directories (one line each, read in every session), feature index, shared helpers |
 | `docs/todo.md` | Phases and boxes with acceptance criteria; each box names its model/effort (`Run:`) and its checking agents (`Agents:`), chosen by `architect` |
 | `docs/decisions/` | Infrastructure decisions (ADR) |
 | `cliff.toml` | CHANGELOG generation |
@@ -96,7 +96,7 @@ Kitchen logic: you don't send the head chef to chop carrots. The expensive model
 | `test-runner` | Haiku / medium | Runs tests, format and lint; reports each exit code and only the failures | Before every commit; any non-zero exit blocks it |
 | `security-reviewer` | Opus / high, ≤ 15 turns, no CLAUDE.md | Reviews code against `security.md` and the trust notes in `PROJECT.md`; cannot edit (no Bash) | Per box only for secret, auth, token and payment code, destructive operations and outside text; once over the whole phase at closure (also personal data and deletion) |
 
-`maxTurns` caps how long an agent can run; at the cap it returns a partial result that can be resumed. `omitClaudeMd` starts an agent without CLAUDE.md (about 2k tokens per spawn); path-scoped rules still load when it reads matching files.
+`maxTurns` caps how long an agent can run; at the cap it returns a partial result that can be resumed. `omitClaudeMd` starts an agent without CLAUDE.md (about 3k tokens per spawn); path-scoped rules still load when it reads matching files.
 
 Writing code deliberately stays in the main session: a subagent starts without the conversation's context, and splitting by area (frontend, payments) fragments that context. Payment and login code is not handed to the cheap model; it gets the strictest review instead.
 
@@ -148,7 +148,7 @@ Not installed by the template; add them yourself in Claude Code:
 | rust-analyzer-lsp | Rust errors and types visible to Claude; needs the `rust-analyzer` binary | `/plugin install rust-analyzer-lsp@claude-plugins-official` |
 | gopls-lsp | The same for Go; needs the `gopls` binary | `/plugin install gopls-lsp@claude-plugins-official` |
 
-Watch for overlap: superpowers brings its own planning and execution flow, which competes with `project-setup` and `architect`. When two instructions conflict, Claude picks one arbitrarily. If you install it, let the template's flow own setup and phase planning. `feature-dev` plans features its own way too, and `/commit` skips the box's review, `MAP.md` and CHANGELOG steps: inside a box, follow the template's workflow. caveman also loads into subagents, so their reports may get shorter. superpowers' `subagent-driven-development` and `dispatching-parallel-agents` skills spawn agents per task, which leads to long waits and high token use; `settings.json` denies both. Skills of an enabled plugin also add their descriptions to each request, used or not (`/usage` shows the cost), and `skillOverrides` does not apply to plugin skills: disable the plugins you don't use in `/plugin`.
+Watch for overlap: superpowers brings its own planning and execution flow, which competes with `project-setup` and `architect`. ponytail asks for one small check where `testing.md` asks for more. `CLAUDE.md` says the template's rules win in such a conflict; without that line Claude would pick one arbitrarily. `feature-dev` plans features its own way too, and `/commit` skips the box's review, `MAP.md` and CHANGELOG steps: inside a box, follow the template's workflow. caveman also loads into subagents, so their reports may get shorter. superpowers' `subagent-driven-development` and `dispatching-parallel-agents` skills spawn agents per task, which leads to long waits and high token use; `settings.json` denies both. Skills of an enabled plugin also add their descriptions to each request, used or not (`/usage` shows the cost), and `skillOverrides` does not apply to plugin skills: disable the plugins you don't use in `/plugin`.
 
 ## Requirements
 

@@ -55,7 +55,7 @@ A file or module is created only when the project needs it, not up front.
 - Versions are pinned, lock files are committed.
 
 ## docs/MAP.md
-Three sections: **Directories**, **Feature index**, **Shared helpers**. Updated in the same commit whenever a file is added, moved or deleted, or a new feature marker is opened. Kept short, not a file-by-file listing.
+Three sections: **Directories**, **Feature index**, **Shared helpers**. It is read in every session, so it stays short: one line per directory with its purpose in a few words, no file or function lists (`git ls-files` and grep find those). Updated in the same commit when a directory, a feature marker or a shared helper is added, moved or removed.
 
 ## Agents
 Defined in `.claude/agents/`. Do targeted lookups (a known file, a known symbol, one grep) yourself; every spawn costs time and tokens. Implementation is never delegated. Each box's `Agents:` line is the minimum that runs for it; the triggers below still apply when the work turns out to touch more: `∥` means spawn them in one message, `→` means in that order; a `model/effort` written after an agent overrides its default for that call.
@@ -66,6 +66,8 @@ Defined in `.claude/agents/`. Do targeted lookups (a known file, a known symbol,
 - `security-reviewer`: after changing secret handling, authentication, authorization, session, token or payment code, destructive or remote writes, or outside text reaching a shell, a file path or the screen, before the commit; and once at phase closure over the whole phase, which also covers personal data and deletion. Pass it the changed and new files (`git status --porcelain`).
 
 ## Workflow (for every box)
+Where an installed plugin's instructions disagree with this file or `.claude/rules/` (how many tests, planning, commits, summary format), these rules win.
+
 1. Take one box and do only that. A box that changes behaviour starts with a failing test (`.claude/rules/testing.md`). Before calling it done, sort every suggestion and every unverified item (try it first if it can be tried) into one of three; none is left as a loose list:
    - quality of this box's own diff, needing no decision: fix it now and re-run the checks;
    - needs my decision (behaviour, screen text, anything outside `docs/PROJECT.md` scope): ask me before the commit;
