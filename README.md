@@ -50,7 +50,7 @@ The type packs live in `.claude/skills/project-setup/types/` and stay after setu
 | File | What it does |
 |---|---|
 | `CLAUDE.md` | Project rules loaded every session: language, workflow, agents, commit protocol, limits |
-| `.claude/settings.json` | Turns off Claude attribution, blocks or gates dangerous commands; Sonnet main model, Opus advisor |
+| `.claude/settings.json` | Turns off Claude attribution, blocks or gates dangerous commands; Sonnet main model |
 | `.claude/hooks/session-context.sh` | At session start and after `/clear` or `/compact`, tells Claude the current phase, box and uncommitted changes |
 | `.claude/hooks/check-commit.sh` | Blocks a `git commit` with Claude attribution or a non-Conventional title, before it runs; also a `feat`/`fix`/`refactor`/`perf` commit whose source changed after the box's review. Asks you when the changes look like they hold a secret (password, token, API key), at every commit instead of only at phase closure |
 | `.claude/hooks/guard-checks.sh` | Asks you before Claude changes an existing lint, format or type-check config, or adds a lint suppression (`# noqa`, `#[allow(`, `eslint-disable`…), a skipped test (`it.skip`, `#[ignore]`…) or a coverage or security scan exclusion, so a check isn't weakened to make it pass. Covers shell writes too (`sed -i`, `>>`, `Set-Content`) |
@@ -89,7 +89,6 @@ Kitchen logic: you don't send the head chef to chop carrots. The expensive model
 | Who | Model / effort | What it does | When it runs |
 |---|---|---|---|
 | Main session | Sonnet / medium | Talks to you, writes the code | `settings.json` → `"model": "sonnet"`, `"effortLevel": "medium"` |
-| Advisor | Opus | Consulted at two moments: before an approach the box doesn't spell out, and when the same error returns | `"advisorModel": "opus"` |
 | `Explore` | Haiku / medium, ≤ 12 turns, no CLAUDE.md | Open-ended search across many files or web docs; read-only | Only when the location is unknown; the main session does targeted lookups itself. Replaces the built-in Explore, which runs on a larger model (Opus on subscription and Console accounts) |
 | `architect` | Opus / high, ≤ 20 turns | Writes the todo.md draft and phase plans; read-only | Setup step 4, a new phase, or a box too big for one commit. Not every box: todo.md is already the plan |
 | `plan-reviewer` | Sonnet / medium, ≤ 8 turns, no CLAUDE.md | Checks a plan against a fixed checklist: scope, decisions, box size, `Uses`/`Produces`, phase closure | Every plan architect produces; one revision round, then you decide |
@@ -108,8 +107,6 @@ Writing code deliberately stays in the main session: a subagent starts without t
 
 Good to know:
 - `--model`, `ANTHROPIC_MODEL` or `/model` in a session changes the main model.
-- The advisor works only on the Anthropic API, Claude Platform on AWS and Claude Models on Google Cloud, not on Bedrock, Vertex or Foundry.
-- `advisorModel` and `--advisor` don't show up in help output. In the first session, check with `/advisor` that the advisor is on.
 - The skill has no `model:`: a skill's `model` applies only when you type `/project-setup` yourself, and only for that turn. Setup is a long Q&A, so planning is delegated to the `architect` agent instead.
 - `test-runner` needs `Bash`; only its instructions keep it from changing files. The other agents are read-only by tool list, which Claude Code enforces.
 - Why these choices: the docs recommend Haiku for simple subagent jobs, Sonnet for most coding and the stronger model only for architecture and review, `medium` for scoped day-to-day work and `high` where verification matters. A subagent on the same model gives a fresh pair of eyes, not a smarter answer, so `security-reviewer` runs on a model above the one that wrote the code. `plan-reviewer` only runs a mechanical checklist, so Sonnet is enough there.

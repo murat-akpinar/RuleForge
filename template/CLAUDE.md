@@ -59,7 +59,6 @@ Three sections: **Directories**, **Feature index**, **Shared helpers**. It is re
 
 ## Agents
 Defined in `.claude/agents/`. Do targeted lookups (a known file, a known symbol, one grep) yourself; every spawn costs time and tokens. Implementation is never delegated. Each box's `Agents:` line is the minimum that runs for it; the triggers below still apply when the work turns out to touch more: `∥` means spawn them in one message, `→` means in that order; a `model/effort` written after an agent overrides its default for that call.
-- Advisor (when the advisor tool is available and you are not on Opus): consult it at exactly two moments: before you choose an approach the box doesn't spell out; and when the same error comes back after your first fix, before the second attempt. Not otherwise; the review in step 3 covers the box before its commit.
 - `Explore`: open-ended searches across many files or web docs, when you don't know where to look. Runs on Haiku.
 - `architect` → `plan-reviewer`: only for the todo.md draft in setup, the boxes of a new phase, or splitting a box that turned out too big for one commit. A normal box is already planned in `docs/todo.md`; don't re-plan it. If plan-reviewer returns FIX, send the findings back to architect once; if the revision still fails, show me both.
 - `test-runner`: before every box commit (the setup skeleton commit has no tests yet). The result is the exit codes it reports: any non-zero means no commit.

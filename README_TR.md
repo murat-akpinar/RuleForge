@@ -50,7 +50,7 @@ Tür paketleri `.claude/skills/project-setup/types/` altında durur ve kurulumda
 | Dosya | Ne yapar |
 |---|---|
 | `CLAUDE.md` | Her oturumda yüklenen proje kuralları: dil, iş akışı, ajanlar, commit protokolü, sınırlar |
-| `.claude/settings.json` | Claude imzasını kapatır, tehlikeli komutları engeller veya onaya bağlar; Sonnet ana model, Opus danışman |
+| `.claude/settings.json` | Claude imzasını kapatır, tehlikeli komutları engeller veya onaya bağlar; Sonnet ana model |
 | `.claude/hooks/session-context.sh` | Oturum başında ve `/clear` ya da `/compact` sonrası Claude'a güncel fazı, kutucuğu ve commit edilmemiş değişiklikleri söyler |
 | `.claude/hooks/check-commit.sh` | Claude imzası taşıyan ya da başlığı Conventional Commits olmayan `git commit`'i çalışmadan engeller; kaynak dosyası kutucuğun review'ından sonra değişmiş `feat`/`fix`/`refactor`/`perf` commit'ini de engeller. Değişiklikler sır (şifre, token, API key) taşıyor gibi görünürse yalnızca faz kapanışında değil her commit'te sana sorar |
 | `.claude/hooks/guard-checks.sh` | Claude mevcut bir lint, format ya da tip kontrolü config'ini değiştirmeden veya lint susturma (`# noqa`, `#[allow(`, `eslint-disable`…), test atlatma (`it.skip`, `#[ignore]`…) ya da kapsam/güvenlik taraması istisnası eklemeden önce sana sorar; böylece kontrol geçsin diye gevşetilmez. Shell üzerinden yazmayı da kapsar (`sed -i`, `>>`, `Set-Content`) |
@@ -89,7 +89,6 @@ Mutfak mantığı: baş şefi havuç doğramaya göndermezsin. Pahalı model kı
 | Kim | Model / efor | Ne yapar | Nasıl devreye girer |
 |---|---|---|---|
 | Ana oturum | Sonnet / medium | Seninle konuşur, kodu yazar | `settings.json` → `"model": "sonnet"`, `"effortLevel": "medium"` |
-| Danışman | Opus | İki anda danışılır: kutucuğun belirtmediği bir yaklaşımdan önce ve aynı hata tekrar edince | `"advisorModel": "opus"` |
 | `Explore` | Haiku / medium, ≤ 12 tur, CLAUDE.md'siz | Birçok dosyada veya web dokümanında açık uçlu arama; salt okunur | Yalnızca yer bilinmiyorsa; hedefli aramaları ana oturum kendisi yapar. Hazır Explore ajanının yerine geçer; o daha büyük bir modelde çalışır (abonelik ve Console hesaplarında Opus) |
 | `architect` | Opus / high, ≤ 20 tur | todo.md taslağını ve faz planlarını yazar; salt okunur | Kurulumun 4. adımı, yeni faz veya tek commit'e sığmayan kutucuk. Her kutucukta değil: plan zaten todo.md |
 | `plan-reviewer` | Sonnet / medium, ≤ 8 tur, CLAUDE.md'siz | Planı sabit bir listeye göre denetler: kapsam, kararlar, kutucuk boyutu, `Uses`/`Produces`, faz kapanışı | architect her plan ürettiğinde; bir düzeltme turu, sonra sen karar verirsin |
@@ -108,8 +107,6 @@ Kod yazmak bilerek ana oturumda kalır: alt ajan konuşmanın bağlamı olmadan 
 
 Bilinmesi gerekenler:
 - `--model`, `ANTHROPIC_MODEL` veya oturum içinde `/model` ana modeli değiştirir.
-- Danışman yalnızca Anthropic API, Claude Platform on AWS ve Claude Models on Google Cloud üzerinde çalışır; Bedrock, Vertex ve Foundry'de yoktur.
-- `advisorModel` ve `--advisor` yardım çıktısında görünmez. İlk oturumda `/advisor` ile danışmanın açık olduğunu kontrol et.
 - Skill'e `model:` verilmedi: skill'in `model` alanı yalnızca `/project-setup` elle yazıldığında ve o tur için geçerli. Kurulum uzun bir soru-cevap olduğu için planlama `architect` ajanına devredildi.
 - `test-runner` `Bash` kullanmak zorunda; dosya değiştirmemesi yalnızca talimatla sağlanır. Diğer ajanlar araç listesiyle salt okunur, bunu Claude Code zorlar.
 - Neden bu seçimler: dokümanlar basit alt ajan işleri için Haiku'yu, kodun çoğu için Sonnet'i, güçlü modeli yalnızca mimari ve inceleme için önerir; kapsamı belli günlük işte `medium`, doğrulamanın önemli olduğu yerde `high`. Aynı modeldeki alt ajan daha akıllı cevap değil, sadece taze bir göz verir; bu yüzden `security-reviewer` kodu yazandan daha güçlü modelde çalışır. `plan-reviewer` yalnızca mekanik bir kontrol listesi uyguladığı için orada Sonnet yeterli.
