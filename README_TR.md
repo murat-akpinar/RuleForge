@@ -53,7 +53,7 @@ Tür paketleri `.claude/skills/project-setup/types/` altında durur ve kurulumda
 | `.claude/settings.json` | Claude imzasını kapatır, tehlikeli komutları engeller veya onaya bağlar; Sonnet ana model, Opus danışman |
 | `.claude/hooks/session-context.sh` | Oturum başında ve `/clear` ya da `/compact` sonrası Claude'a güncel fazı, kutucuğu ve commit edilmemiş değişiklikleri söyler |
 | `.claude/hooks/check-commit.sh` | Claude imzası taşıyan ya da başlığı Conventional Commits olmayan `git commit`'i çalışmadan engeller; kaynak dosyası kutucuğun review'ından sonra değişmiş `feat`/`fix`/`refactor`/`perf` commit'ini de engeller. Değişiklikler sır (şifre, token, API key) taşıyor gibi görünürse yalnızca faz kapanışında değil her commit'te sana sorar |
-| `.claude/hooks/guard-checks.sh` | Claude mevcut bir lint, format ya da tip kontrolü config'ini değiştirmeden veya lint susturma (`# noqa`, `#[allow(`, `eslint-disable`…) eklemeden önce sana sorar; böylece kontrol geçsin diye gevşetilmez. Shell üzerinden yazmayı da kapsar (`sed -i`, `>>`, `Set-Content`) |
+| `.claude/hooks/guard-checks.sh` | Claude mevcut bir lint, format ya da tip kontrolü config'ini değiştirmeden veya lint susturma (`# noqa`, `#[allow(`, `eslint-disable`…), test atlatma (`it.skip`, `#[ignore]`…) ya da kapsam/güvenlik taraması istisnası eklemeden önce sana sorar; böylece kontrol geçsin diye gevşetilmez. Shell üzerinden yazmayı da kapsar (`sed -i`, `>>`, `Set-Content`) |
 | `.claude/hooks/verify-on-stop.sh` | Claude commit edilmemiş kaynak değişikliğiyle turu bitirmeye çalışınca `CLAUDE.md`'deki Test komutunu çalıştırır; başarısızsa Claude çalışmaya devam etmek zorunda kalır. Bir kez engeller; kırmızı kalan kutu döngüye değil rapora varır |
 | `.claude/hooks/pre-compact.sh` | Compact öncesi özete güncel kutuyu, kırmızı kontrolleri ve denenmiş her düzeltmeyi korumasını söyler; böylece iki düzeltme sınırı `/compact` sonrasında da sayılır |
 | `.claude/hooks/format-file.sh` | Claude'un düzenlediği her dosyayı, kurulumda seçilen formatter ile hemen formatlar |
@@ -79,7 +79,7 @@ Tür paketleri `.claude/skills/project-setup/types/` altında durur ve kurulumda
 - **Docker (`service`):** host'a yalnızca nginx port açar, tüm trafik oradan geçer. Sabit imaj sürümü, multi-stage build, root olmayan kullanıcı, her serviste healthcheck.
 - **Kimlik:** commit'ler yalnızca senin git kimliğinle atılır. `Co-Authored-By`, `Generated with Claude` ve `Claude-Session` satırları çıkmaz. `check-commit.sh` hook'u bunu her commit'te zorlar; modelin kuralı hatırlamasına bırakılmaz.
 - **Kod:** fonksiyonel ve tekrarsız. Feature blokları `--- START FEATURE: <ad> ---` ile işaretlenir, `MAP.md` bu adlara referans verir. Az yorum, yalnızca "neden" açık değilse; önemli feature bloklarına işaretin altında en fazla 3 satır. `TODO` kodda kalabilir; faz kapanışı hepsini listeler, her biri ya biter ya kutucuğa dönüşür.
-- **Tahmin değil, gerçek:** repoda yeni kullanılan API, flag veya config anahtarı önce sabitlenmiş sürümde doğrulanır; özet doğrulananla varsayılanı ayırır.
+- **Tahmin değil, gerçek:** repoda yeni kullanılan API, flag veya config anahtarı önce sabitlenmiş sürümde doğrulanır; özet doğrulananla varsayılanı ayırır ve geri alması en zor değişikliği söyler.
 - **Planlama:** `PROJECT.md`'deki her ana akış "çalıştı"nın neye benzediğini söyler; kutucuklar `Uses:` / `Produces:` taşır, böylece temiz oturum komşu kutucukların adlarını bilir. Kutucuklar dikey dilimdir: katman katman değil, tek bir dar davranış tüm katmanlardan geçer.
 
 ## Model dağılımı

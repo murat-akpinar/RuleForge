@@ -3,7 +3,8 @@
 # is weakened, the shortcut a model takes under pressure instead of fixing the
 # code. Two cases:
 #   - an existing lint, format or type-check config file is changed;
-#   - an edit adds a lint suppression (#[allow(, eslint-disable, # noqa ...).
+#   - an edit adds a suppression: lint (#[allow(, eslint-disable, # noqa ...), a
+#     skipped or focused test, a coverage or security scanner exclusion.
 # Creating a config from scratch is not asked about. A shell command is asked
 # about when it writes (sed -i, >, >>, tee, Set-Content...) and names such a
 # config or carries a suppression. Works on the raw JSON with grep/sed, no jq
@@ -25,6 +26,10 @@ configs='\.eslintrc(\..*)?|eslint\.config\..*|\.prettierrc(\..*)?|prettier\.conf
 manifests='pyproject\.toml|setup\.cfg|tox\.ini|Cargo\.toml|package\.json'
 lint_sections='\[tool\.(ruff|mypy|pylint|black|isort|pyright|coverage)|\[(workspace\.)?lints|"eslintConfig"|"prettier"[[:space:]]*:|"jest"[[:space:]]*:[^}]*coverageThreshold'
 suppress='#!?\[(allow|expect)\(|eslint-disable|@ts-(ignore|nocheck|expect-error)|#[[:space:]]*noqa|#[[:space:]]*type:[[:space:]]*ignore|pylint:[[:space:]]*disable|//[[:space:]]*nolint|@SuppressWarnings|#pragma warning disable|NOSONAR|@phpstan-ignore|rubocop:disable|shellcheck[[:space:]]+disable|#[[:space:]]*nosec|biome-ignore'
+# Word start in raw JSON text, where a line break is the two characters \n.
+start='(^|[^[:alnum:]_]|\\[nrt])'
+suppress="$suppress|$start(it|test|describe|context|suite)\\.(skip|only|fixme)([^[:alnum:]_]|\$)|$start(xit|xtest|xdescribe)\\(|pytest\\.(mark\\.)?(skip|skipif|xfail)([^[:alnum:]_]|\$)|@(unittest\\.)?skip(If|Unless)?\\(|\\.skipTest\\(|markTestSkipped|#\\[ignore([^[:alnum:]_]|\$)|$start[tb]\\.Skip(f|Now)?\\(|@(Disabled|Ignore)([^[:alnum:]_]|\$)|\\((Fact|Theory)\\(Skip"
+suppress="$suppress|(istanbul|c8|v8) ignore|pragma:[[:space:]]*no cover|Stryker disable|nosemgrep|gitleaks:allow"
 
 tool=$(field tool_name)
 case "$tool" in
@@ -45,8 +50,8 @@ case "$tool" in
       ask "This command changes lint, type-check or coverage settings in a manifest. Approve only if you asked for this change."
     fi
     if printf '%s' "$cmd" | grep -qE "$suppress"; then
-      found=$(printf '%s' "$cmd" | grep -oE "$suppress" | sort -u | tr '\n' ' ')
-      ask "This command writes a lint suppression ($found). Approve only if the warning is wrong here; otherwise fix the code it points at."
+      found=$(printf '%s' "$cmd" | grep -oE "$suppress" | sed 's/^\\[nrt]//' | sort -u | tr '\n' ' ')
+      ask "This command writes a suppression, a skipped test or a scan exclusion ($found). Approve only if the check is wrong here; otherwise fix the code it points at."
     fi
     exit 0 ;;
   *) exit 0 ;;
@@ -82,8 +87,8 @@ count() { printf '%s' "$1" | grep -oE "$suppress" | wc -l | tr -d ' '; }
 n_before=$(count "$before")
 n_after=$(count "$after")
 if [ "$n_after" -gt "$n_before" ]; then
-  found=$(printf '%s' "$after" | grep -oE "$suppress" | sort -u | tr '\n' ' ')
-  ask "This edit adds a lint suppression ($found) to $name. Approve only if the warning is wrong here; otherwise fix the code it points at."
+  found=$(printf '%s' "$after" | grep -oE "$suppress" | sed 's/^\\[nrt]//' | sort -u | tr '\n' ' ')
+  ask "This edit adds a suppression, a skipped test or a scan exclusion ($found) to $name. Approve only if the check is wrong here; otherwise fix the code it points at."
 fi
 
 exit 0

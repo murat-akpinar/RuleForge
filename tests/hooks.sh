@@ -70,6 +70,41 @@ check "keep an existing noqa" allow guard-checks.sh "$(edit_call "$work/src/app.
 check "plain edit" allow guard-checks.sh "$(edit_call "$work/src/app.py" 'x = 3' 'x = 4')"
 check "Read tool is ignored" allow guard-checks.sh '{"tool_name":"Read","tool_input":{"file_path":"ruff.toml"}}'
 
+# --- guard-checks.sh: skipped tests, coverage and scanner exclusions ---
+while IFS= read -r line; do
+  check "add: $line" ask guard-checks.sh "$(edit_call "$work/src/t.x" 'a' "a\\n$line")"
+done <<'LINES'
+it.skip('x', f)
+describe.only('x', f)
+xit('x', f)
+@pytest.mark.skipif(True)
+pytest.skip('later')
+@unittest.skip('later')
+#[ignore]
+#[ignore = 'slow']
+t.Skip('later')
+@Disabled
+/* istanbul ignore next */
+x = 1  # pragma: no cover
+// nosemgrep
+# gitleaks:allow
+LINES
+while IFS= read -r line; do
+  check "not a skip: $line" allow guard-checks.sh "$(edit_call "$work/src/t.x" 'a' "a\\n$line")"
+done <<'LINES'
+items.iter().skip(1)
+query.skip(10).limit(5)
+split.skip(1)
+sys.exit(1)
+exit(0)
+it('skips blank lines', f)
+@DisabledReason
+LINES
+check "keep an existing skip" allow guard-checks.sh "$(edit_call "$work/src/t.js" "it.skip('x', f)\\na" "it.skip('x', f)\\nb")"
+check "remove a skip" allow guard-checks.sh "$(edit_call "$work/src/t.js" "it.skip('x', f)" "it('x', f)")"
+check "sed -i adds a skip" ask guard-checks.sh "$(bash_call "sed -i 's/it(/it.skip(/' src/t.js")"
+check "run tests, name a skip" allow guard-checks.sh "$(bash_call "git grep -n 'it.skip('")"
+
 # --- guard-checks.sh: shell writes ---
 check "sed -i on ruff.toml" ask guard-checks.sh "$(bash_call "sed -i 's/E501//' ruff.toml")"
 check "append to quoted tsconfig" ask guard-checks.sh "$(bash_call 'echo x >> \"tsconfig.json\"')"

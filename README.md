@@ -53,7 +53,7 @@ The type packs live in `.claude/skills/project-setup/types/` and stay after setu
 | `.claude/settings.json` | Turns off Claude attribution, blocks or gates dangerous commands; Sonnet main model, Opus advisor |
 | `.claude/hooks/session-context.sh` | At session start and after `/clear` or `/compact`, tells Claude the current phase, box and uncommitted changes |
 | `.claude/hooks/check-commit.sh` | Blocks a `git commit` with Claude attribution or a non-Conventional title, before it runs; also a `feat`/`fix`/`refactor`/`perf` commit whose source changed after the box's review. Asks you when the changes look like they hold a secret (password, token, API key), at every commit instead of only at phase closure |
-| `.claude/hooks/guard-checks.sh` | Asks you before Claude changes an existing lint, format or type-check config, or adds a lint suppression (`# noqa`, `#[allow(`, `eslint-disable`…), so a check isn't weakened to make it pass. Covers shell writes too (`sed -i`, `>>`, `Set-Content`) |
+| `.claude/hooks/guard-checks.sh` | Asks you before Claude changes an existing lint, format or type-check config, or adds a lint suppression (`# noqa`, `#[allow(`, `eslint-disable`…), a skipped test (`it.skip`, `#[ignore]`…) or a coverage or security scan exclusion, so a check isn't weakened to make it pass. Covers shell writes too (`sed -i`, `>>`, `Set-Content`) |
 | `.claude/hooks/verify-on-stop.sh` | When Claude tries to finish a turn with uncommitted source changes, runs the Test command from `CLAUDE.md`; if it fails, Claude has to keep working. Blocks once, so a box that stays red ends in a report instead of a loop |
 | `.claude/hooks/pre-compact.sh` | Before a compaction, tells the summary to keep the current box, its red checks and every fix already tried, so the two-fix limit still counts after `/compact` |
 | `.claude/hooks/format-file.sh` | Formats each file right after Claude edits it, using the formatter chosen at setup |
@@ -79,7 +79,7 @@ The type packs live in `.claude/skills/project-setup/types/` and stay after setu
 - **Docker (`service`):** only nginx publishes a port to the host; all traffic goes through it. Pinned image versions, multi-stage builds, non-root users, a healthcheck on every service.
 - **Identity:** commits go out under your git identity only. No `Co-Authored-By`, `Generated with Claude` or `Claude-Session` lines. The `check-commit.sh` hook enforces this on every commit, not only when the model remembers the rule.
 - **Code:** functional and without duplication. Feature blocks are marked with `--- START FEATURE: <name> ---`, and `MAP.md` refers to these names. Few comments, only when the "why" isn't obvious; important feature blocks get up to 3 lines under the marker. A `TODO` may stay in code; the phase closure lists them and each is done or becomes a box.
-- **Facts, not guesses:** an API, flag or config key new to the repo is checked against the pinned version first; the summary keeps verified and assumed apart.
+- **Facts, not guesses:** an API, flag or config key new to the repo is checked against the pinned version first; the summary keeps verified and assumed apart and names the change that is hardest to undo.
 - **Planning:** each core flow in `PROJECT.md` says what "works" looks like; boxes carry `Uses:` / `Produces:` so a fresh session knows its neighbours' names. Boxes are vertical slices: one narrow behaviour through every layer, not one layer at a time.
 
 ## Model allocation
