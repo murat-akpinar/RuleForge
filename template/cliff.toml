@@ -42,5 +42,5 @@ commit_parsers = [
 
 [bump]
 # Tags carry a v prefix. Used only when --bump runs before any tag exists; the
-# first release normally gets the number the user gives (CLAUDE.md, Release).
+# first release normally gets the number the user gives (the `release` skill).
 initial_tag = "v0.1.0"

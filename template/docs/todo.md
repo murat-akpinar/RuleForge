@@ -26,7 +26,7 @@ Rules:
     `r=$(git log --grep='^chore: close phase' -1 --format=%H); [ -n "$r" ] && r="$r..HEAD"; git log -p $r -- . ':!.env.example' | grep -nEi "^\+.*(password|secret|token|api[_-]?key)[a-z_]*[[:space:]]*[:=][[:space:]]*[\"']?[^\$\"'[:space:]<{][^[:space:]]{5,}" | grep -vE 'environ|getenv|process\.env'`
   - Acceptance: `security-reviewer` returns PASS on the files changed in this phase (all of `security.md`, and `web.md` if present); findings are fixed or written to a decision record. Files:
     `r=$(git log --grep='^chore: close phase' -1 --format=%H); [ -n "$r" ] && r="$r..HEAD"; git log --name-only --format= $r | sort -u`
-  - Acceptance: the phase re-check of `CLAUDE.md` → End of phase is done: review findings fixed or boxed, recurring kinds proposed as mechanisms
+  - Acceptance: the re-check of the `close-phase` skill is done: review findings fixed or boxed, recurring kinds proposed as mechanisms
   - Acceptance: `.env.example` (if the project reads env variables) and `docs/MAP.md` up to date; a `MAP.md` directory line that has grown into a file list is cut back to its purpose
   - Acceptance: every `TODO` in code is done or turned into a box → `git grep --untracked -n "TODO" -- . ':!.claude' ':!docs' ':!*.md'`
 

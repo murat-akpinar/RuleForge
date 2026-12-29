@@ -64,6 +64,8 @@ The type packs live in `.claude/skills/project-setup/types/` and stay after setu
 | `.claude/rules/state.md` | Loaded with source files: which transitions reset a state field, stale background work, selection by identity |
 | `.claude/rules/database.md` | Loaded with migration, model and SQL files: never edit an applied migration, backward-compatible steps, N+1, backups |
 | `.claude/skills/project-setup/` | The setup flow that runs the decision phase |
+| `.claude/skills/close-phase/` | The re-check of a whole phase at its closure box; loaded only then, not in every session |
+| `.claude/skills/release/` | The tag and CHANGELOG steps of a release; loaded only when you ask for one |
 | `.claude/agents/` | Subagents with their own model and effort level (below) |
 | `docs/PROJECT.md` | Goal, v1 scope, what is deliberately out of scope, who and what is trusted |
 | `docs/MAP.md` | Directories (one line each, read in every session), feature index, shared helpers |

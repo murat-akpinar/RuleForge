@@ -64,6 +64,8 @@ Tür paketleri `.claude/skills/project-setup/types/` altında durur ve kurulumda
 | `.claude/rules/state.md` | Kaynak dosyalarla yüklenir: bir state alanını hangi geçişlerin sıfırladığı, eskimiş arka plan işi, seçimin kimlikle tutulması |
 | `.claude/rules/database.md` | Migration, model ve SQL dosyalarıyla yüklenir: uygulanmış migration düzenlenmez, geriye uyumlu adımlar, N+1, yedek |
 | `.claude/skills/project-setup/` | Karar fazını yürüten kurulum akışı |
+| `.claude/skills/close-phase/` | Kapanış kutucuğunda bütün fazın yeniden kontrolü; her oturumda değil, yalnızca o zaman yüklenir |
+| `.claude/skills/release/` | Sürüm çıkarmanın etiket ve CHANGELOG adımları; yalnızca sen isteyince yüklenir |
 | `.claude/agents/` | Model ve efor seviyesi tanımlı alt ajanlar (aşağıda) |
 | `docs/PROJECT.md` | Amaç, v1 kapsamı, bilerek kapsam dışı bırakılanlar, kime ve neye güvenildiği |
 | `docs/MAP.md` | Dizinler (her biri tek satır, her oturumda okunur), feature indeksi, ortak yardımcılar |
