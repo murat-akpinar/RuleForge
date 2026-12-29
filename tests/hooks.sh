@@ -30,6 +30,17 @@ check "bad title" block check-commit.sh "$(bash_call 'git commit -m \"added stuf
 check "attribution" block check-commit.sh "$(bash_call 'git commit -m \"docs: x\\n\\nCo-Authored-By: Claude <noreply@anthropic.com>\"')"
 check "not a commit" allow check-commit.sh "$(bash_call 'git status')"
 
+# --- check-commit.sh: force push and reset --hard ---
+check "force push" block check-commit.sh "$(bash_call 'git push --force')"
+check "force push behind -C" block check-commit.sh "$(bash_call 'git -C . push origin main --force-with-lease')"
+check "short force flag" block check-commit.sh "$(bash_call 'git push -f origin main')"
+check "forced refspec" block check-commit.sh "$(bash_call 'git push origin +main')"
+check "reset --hard behind -C" block check-commit.sh "$(bash_call 'git -C . reset --hard HEAD~1')"
+check "plain push" allow check-commit.sh "$(bash_call 'git push -u origin feature-f')"
+check "push --follow-tags" allow check-commit.sh "$(bash_call 'git push --follow-tags')"
+check "push, then rm -f on the next line" allow check-commit.sh "$(bash_call 'git push\\nrm -f out.txt')"
+check "reset --soft" allow check-commit.sh "$(bash_call 'git reset --soft HEAD~1')"
+
 # --- check-commit.sh: review gate ---
 echo 'x = 2' > src/app.py
 check "feat, source changed, no review" block check-commit.sh "$(bash_call 'git commit -m \"feat: x\"')"
@@ -45,6 +56,17 @@ sleep 1; touch .reviewed; sleep 1; echo 'y = 1' > src/new.py
 check "new untracked file after review" block check-commit.sh "$(bash_call 'git add -A && git commit -m \"refactor: x\"')"
 rm src/new.py; sleep 1; touch .reviewed; sleep 1; echo '# e' >> docs/a.md
 check "only docs changed after review" allow check-commit.sh "$(bash_call 'git commit -m \"perf: x\"')"
+
+# --- check-commit.sh: test gate ---
+printf -- '- Test: `echo boom; false`\n' > CLAUDE.md
+echo 'x = 4' > src/app.py; sleep 1; touch .reviewed; sleep 1
+check "feat with failing tests" block check-commit.sh "$(bash_call 'git commit -m \"feat: x\"')"
+check "test commit with failing tests" block check-commit.sh "$(bash_call 'git commit -m \"test: x\"')"
+printf -- '- Test: `true`\n' > CLAUDE.md
+check "feat with passing tests" allow check-commit.sh "$(bash_call 'git commit -m \"feat: x\"')"
+printf -- '- Test: `<filled in during setup>`\n' > CLAUDE.md
+check "test command not set up" allow check-commit.sh "$(bash_call 'git commit -m \"feat: x\"')"
+rm CLAUDE.md
 
 # --- guard-checks.sh: configs ---
 echo '[lint]' > ruff.toml; echo '{}' > tsconfig.json

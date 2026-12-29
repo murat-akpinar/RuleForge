@@ -52,7 +52,7 @@ The type packs live in `.claude/skills/project-setup/types/` and stay after setu
 | `CLAUDE.md` | Project rules loaded every session: language, workflow, agents, commit protocol, limits |
 | `.claude/settings.json` | Turns off Claude attribution, blocks or gates dangerous commands; Sonnet main model |
 | `.claude/hooks/session-context.sh` | At session start and after `/clear` or `/compact`, tells Claude the current phase, box and uncommitted changes |
-| `.claude/hooks/check-commit.sh` | Blocks a `git commit` with Claude attribution or a non-Conventional title, before it runs; also a `feat`/`fix`/`refactor`/`perf` commit whose source changed after the box's review. Asks you when the changes look like they hold a secret (password, token, API key), at every commit instead of only at phase closure |
+| `.claude/hooks/check-commit.sh` | Blocks a `git commit` with Claude attribution or a non-Conventional title, before it runs; also a `feat`/`fix`/`refactor`/`perf` commit whose source changed after the box's review, and any commit that changes source while the Test command fails. Also blocks a force push and `git reset --hard` however they are spelled (a permission rule misses `git -C . push --force`). Asks you when the changes look like they hold a secret (password, token, API key), at every commit instead of only at phase closure |
 | `.claude/hooks/guard-checks.sh` | Asks you before Claude changes an existing lint, format or type-check config, or adds a lint suppression (`# noqa`, `#[allow(`, `eslint-disable`…), a skipped test (`it.skip`, `#[ignore]`…) or a coverage or security scan exclusion, so a check isn't weakened to make it pass. Covers shell writes too (`sed -i`, `>>`, `Set-Content`) |
 | `.claude/hooks/verify-on-stop.sh` | When Claude tries to finish a turn with uncommitted source changes, runs the Test command from `CLAUDE.md`; if it fails, Claude has to keep working. Blocks once, so a box that stays red ends in a report instead of a loop |
 | `.claude/hooks/pre-compact.sh` | Before a compaction, tells the summary to keep the current box, its red checks and every fix already tried, so the two-fix limit still counts after `/compact` |
@@ -149,7 +149,7 @@ Watch for overlap: superpowers brings its own planning and execution flow, which
 
 ## Requirements
 
-- Claude Code 2.1.271+ (for `omitClaudeMd`; older versions ignore it and load CLAUDE.md into those agents too)
+- Claude Code 2.1.295+ (for `onFailure` on the two guarding hooks: if one of them crashes or can't start, the call is blocked instead of let through)
 - Type tools: Docker Compose v2+ (`service`), `tmux` (terminal UI), linters (`scripts`)
 - [git-cliff](https://git-cliff.org)
 - `bash` for the hook (on Windows, Git Bash, which comes with Git for Windows)
