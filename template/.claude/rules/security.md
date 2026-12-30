@@ -35,7 +35,7 @@ Source: OWASP Top 10 and the SonarQube "Sonar way" rule set. Followed while writ
 ## SonarQube rules
 - Cognitive complexity ≤ 15 per function. If exceeded, split the function.
 - Function ≤ 50 lines, ≤ 5 parameters, ≤ 3 levels of nested blocks.
-- Duplication ≤ 3%. If the same block is about to be written a third time, extract a shared function and list it under `docs/MAP.md` → Shared helpers.
+- If the same block is about to be written a third time, extract a shared function and list it under `docs/MAP.md` → Shared helpers.
 - No empty `catch`. An error is either handled or re-raised with context; never swallowed to return `null`.
 - No fallback that hides a failure (`.catch(() => [])`, a default value on error, `unwrap_or_default` on an I/O result): the caller or the user can still tell it failed, and the log has the cause.
 - No dead code or commented-out code is committed; history is already in git.

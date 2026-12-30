@@ -9,7 +9,7 @@ paths:
 # Testing
 
 ## Red first
-- A box that adds or changes behaviour, every fix and every review finding about behaviour starts with a test that fails. Production code is not touched before that failure is seen.
+- A box that adds or changes behaviour, every fix and every review finding about behaviour that you fix starts with a test that fails. Production code is not touched before that failure is seen.
 - Valid red: the test compiled and ran, and it fails for the reason the box is about, which its assertion message shows. A test written but not run is not red. Neither is one that fails on a syntax error, a broken setup or a missing dependency: fix that and run it again.
 - The expected value comes from outside the code under test: a literal worked out by hand, the spec, a reference tool. A test that recomputes it the way the code does goes red first too, and then can never disagree with the code.
 - A test drives the behaviour through the public interface, not private functions or internal calls: a refactor that keeps the behaviour breaks no test.

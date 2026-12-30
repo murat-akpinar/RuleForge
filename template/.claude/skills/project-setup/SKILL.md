@@ -1,6 +1,6 @@
 ---
 name: project-setup
-description: Performs the initial setup of an empty project - discovery, infrastructure decisions, skeleton and todo list. Run while docs/PROJECT.md is not filled in. No application code is written.
+description: Performs the initial setup of an empty project - discovery, infrastructure decisions, skeleton and todo list. Run while docs/PROJECT.md is not filled in or the repo has no commit yet. No application code is written.
 ---
 
 # Project setup
