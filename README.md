@@ -60,9 +60,9 @@ The type packs live in `.claude/skills/project-setup/types/` and stay after setu
 | `.claude/skills/project-setup/types/` | The type packs (table above) |
 | `.claude/rules/security.md` | Loaded only when source files are touched: OWASP, secrets, logging, input validation, SonarQube |
 | `.claude/rules/reliability.md` | Loaded with source files: timeouts and capped retries on outbound calls |
-| `.claude/rules/testing.md` | Loaded with source files: a valid failing test before the code, expected values and mocks taken from an independent source, covering every use of shared code before changing it, finding a bug's cause before fixing it, edge paths, refusal tests with valid input, parity with a reference tool, exit paths, measured performance work |
+| `.claude/rules/testing.md` | Loaded with source files: a valid failing test before the code, expected values and mocks taken from an independent source, covering every use of shared code before changing it, finding a bug's cause before fixing it, edge paths, parity with a reference tool, exit paths, measured performance work |
 | `.claude/rules/state.md` | Loaded with source files: which transitions reset a state field, stale background work, selection by identity |
-| `.claude/rules/database.md` | Loaded with migration, model and SQL files: never edit an applied migration, backward-compatible steps, N+1, constraints over checks, tests on the real engine, backups |
+| `.claude/rules/database.md` | Loaded with migration, model and SQL files: never edit an applied migration, backward-compatible steps, N+1, foreign-key delete behaviour, tests on the real engine, backups |
 | `.claude/skills/project-setup/` | The setup flow that runs the decision phase |
 | `.claude/skills/close-phase/` | The re-check of a whole phase at its closure box; loaded only then, not in every session |
 | `.claude/skills/release/` | The tag and CHANGELOG steps of a release; loaded only when you ask for one |

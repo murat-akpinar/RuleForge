@@ -2,7 +2,7 @@
 
 ## At session start
 1. The `session-context.sh` hook has already printed the current box and any uncommitted changes. Read `docs/MAP.md`; open `docs/PROJECT.md`, `docs/decisions/` or `tmp/README.md` only when the box needs them.
-2. If `docs/PROJECT.md` is not filled in or the repo has no commit yet, setup is not finished: run the `project-setup` skill, continue at its first step whose output is missing, and do not write code.
+2. If `docs/PROJECT.md` is not filled in or the repo has no commit yet, setup is not finished: run the `project-setup` skill, continue at its first step whose output is missing, and do not write application code.
 3. Otherwise continue from the first unchecked box in `docs/todo.md`. Its `Run:` line is the model and effort for this session; if it names a stronger model than the one you run on (haiku < sonnet < opus < fable), tell me which model and effort to switch to and wait.
 
 ## Language

@@ -42,5 +42,5 @@ Source: OWASP Top 10 and the SonarQube "Sonar way" rule set. Followed while writ
 - No magic numbers or strings; use named constants.
 - No `any`, implicit types or type coercion. Public functions have explicit return types.
 - Resources (files, connections, sockets) are closed with `with` / `defer` / `try-finally`.
-- Every function containing branching, computation or an authorization check comes with at least one test.
+- Every function containing branching, computation or an authorization check is covered by at least one test, through the public interface (`testing.md`).
 - If a Sonar server is set up, `sonar-project.properties` is added in a single box; until then these limits are checked by hand.

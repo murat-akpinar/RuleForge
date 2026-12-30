@@ -30,7 +30,7 @@ paths:
 
 ## What the tests reach
 - Edge paths, not only the acceptance example: empty, missing, too long, the object deleted while shown, and every transition `state.md` lists.
-- Every refusal (not allowed, not the owner, wrong state) has a test whose input is otherwise valid, so it fails for the refusal and not for validation.
 - A box that says "like <tool>" (kubectl, git, a reference API) compares its edge cases with that tool's real output: a missing input, ordering, case, an empty result.
 - A UI change is checked at the smallest supported size, not only the default one.
 - Process exits go through one cleanup path: normal exit, error, panic or uncaught exception, SIGTERM, a closed terminal or pipe. Each has a test, or a manual check named in the summary.
+- Test setup or teardown that deletes data or changes a schema (drops, truncates or migrates a database, removes a directory) first checks that its target is a test target, such as a database whose name ends in `_test` or a directory it created itself, and refuses anything else.

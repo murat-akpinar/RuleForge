@@ -60,9 +60,9 @@ Tür paketleri `.claude/skills/project-setup/types/` altında durur ve kurulumda
 | `.claude/skills/project-setup/types/` | Tür paketleri (yukarıdaki tablo) |
 | `.claude/rules/security.md` | Yalnızca kaynak dosyalara dokunulurken yüklenir: OWASP, sırlar, loglama, girdi doğrulama, SonarQube |
 | `.claude/rules/reliability.md` | Kaynak dosyalarla yüklenir: dış çağrılarda timeout ve tekrar sınırı |
-| `.claude/rules/testing.md` | Kaynak dosyalarla yüklenir: koddan önce geçerli şekilde kırmızı test, bağımsız kaynaktan alınan beklenen değer ve mock, ortak kodu değiştirmeden önce kullanıldığı yerleri testle koruma, düzeltmeden önce hatanın nedenini bulma, kenar durumlar, geçerli girdiyle ret testleri, referans araçla uyum, çıkış yolları, ölçümlü performans işi |
+| `.claude/rules/testing.md` | Kaynak dosyalarla yüklenir: koddan önce geçerli şekilde kırmızı test, bağımsız kaynaktan alınan beklenen değer ve mock, ortak kodu değiştirmeden önce kullanıldığı yerleri testle koruma, düzeltmeden önce hatanın nedenini bulma, kenar durumlar, referans araçla uyum, çıkış yolları, ölçümlü performans işi |
 | `.claude/rules/state.md` | Kaynak dosyalarla yüklenir: bir state alanını hangi geçişlerin sıfırladığı, eskimiş arka plan işi, seçimin kimlikle tutulması |
-| `.claude/rules/database.md` | Migration, model ve SQL dosyalarıyla yüklenir: uygulanmış migration düzenlenmez, geriye uyumlu adımlar, N+1, kontrol yerine kısıt, gerçek motorda test, yedek |
+| `.claude/rules/database.md` | Migration, model ve SQL dosyalarıyla yüklenir: uygulanmış migration düzenlenmez, geriye uyumlu adımlar, N+1, yabancı anahtarın silme davranışı, gerçek motorda test, yedek |
 | `.claude/skills/project-setup/` | Karar fazını yürüten kurulum akışı |
 | `.claude/skills/close-phase/` | Kapanış kutucuğunda bütün fazın yeniden kontrolü; her oturumda değil, yalnızca o zaman yüklenir |
 | `.claude/skills/release/` | Sürüm çıkarmanın etiket ve CHANGELOG adımları; yalnızca sen isteyince yüklenir |

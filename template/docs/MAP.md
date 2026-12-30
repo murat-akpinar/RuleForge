@@ -7,7 +7,7 @@ Bookmarks, read in every session: one line per directory, no file or function li
 
 ## Feature index
 Counterparts of the `--- START FEATURE: <name> ---` markers in the code. To search:
-`git grep --untracked -n "FEATURE: <name>" -- . ':!.claude' ':!docs' ':!CLAUDE.md'`
+`git grep --untracked -n "FEATURE: <name>" -- . ':!.claude' ':!docs' ':!CLAUDE.md' ':!CHANGELOG.md'`
 
 | Feature | Where |
 |---|---|
