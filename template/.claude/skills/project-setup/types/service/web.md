@@ -49,6 +49,7 @@ Applies on top of `security.md` and `reliability.md`.
 - Every list endpoint is paginated with a server-enforced maximum page size. No endpoint returns an unbounded list.
 - Operations that move money or create records from a client retry (payments, orders, sign-up) accept an idempotency key; the same key never runs the operation twice.
 - One error format across the API, as decided in the architecture decision record.
+- After the first release, a route, field, enum value or error code that a client uses is changed in steps: add the new one, move the clients, remove the old one in a later release. A new meaning under an unchanged name is breaking too, and no compiler or test sees it.
 
 ## Health
 - `/api/health` reports only liveness, without touching dependencies or revealing versions. If readiness needs to check the database, it is a separate endpoint.

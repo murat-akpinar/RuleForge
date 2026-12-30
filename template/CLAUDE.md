@@ -11,7 +11,9 @@
 - Commit titles follow Conventional Commits: `feat` `fix` `docs` `chore` `refactor` `test` `perf`.
 
 ## Order of work
-Decision → skeleton → todo → code. If an infrastructure decision is needed (database, framework, authentication, queue, external service), ask first; write the decision to `docs/decisions/NNN-topic.md` and add it to the **Decisions** list in `docs/PROJECT.md`, then implement it. If a decision changes, the old file is not edited; a new decision file saying "supersedes NNN" is written.
+Decision → skeleton → todo → code. If an infrastructure decision is needed (database, framework, authentication, queue, external service), ask first; write the decision to `docs/decisions/NNN-topic.md` and add it to the **Decisions** list in `docs/PROJECT.md`, then implement it. If a decision changes, the old file is not edited apart from its Status line; a new decision file saying "supersedes NNN" is written.
+
+If what I ask contradicts a decision record or `docs/PROJECT.md`, don't follow it silently; I may have forgotten the rule. Stop the part in conflict, tell me what the file says and what would change, and wait. If the rule changes, the superseding decision is written and every other doc that states the old rule is updated in the same commit.
 
 ## Commands
 - Build / run: `<filled in during setup>`
@@ -36,7 +38,7 @@ Decision → skeleton → todo → code. If an infrastructure decision is needed
 
 ## Facts, not guesses
 - Don't describe what a file, function or config contains without having read it in this session; cite `file:line`.
-- Before using a library API, CLI flag or config key that this repo doesn't use yet, confirm it exists in the pinned version (lock file, then the package's docs or source via `Explore`). If it can't be confirmed, say so instead of guessing.
+- Before using a library API, CLI flag or config key that this repo doesn't use yet, confirm it exists in the pinned version (lock file, then the package's docs or source; `Explore` only when you don't know where to look). If it can't be confirmed, say so instead of guessing.
 - The summary keeps verified and assumed apart: **Verification** lists only commands run in this session with their result; anything not checked is named as an assumption.
 
 ## Dependencies
@@ -51,7 +53,7 @@ Defined in `.claude/agents/`. Do targeted lookups (a known file, a known symbol,
 - `Explore`: open-ended searches across many files or web docs, when you don't know where to look. Runs on Haiku.
 - `architect` → `plan-reviewer`: only for the todo.md draft in setup, the boxes of a new phase, or splitting a box that turned out too big for one commit. A normal box is already planned in `docs/todo.md`; don't re-plan it. If plan-reviewer returns FIX, send the findings back to architect once; if the revision still fails, show me both.
 - `test-runner`: before every box commit (the setup skeleton commit has no tests yet). The result is the exit codes it reports: any non-zero means no commit.
-- `security-reviewer`: after changing secret handling, authentication, authorization, session, token or payment code, destructive or remote writes, or outside text reaching a shell, a file path or the screen, before the commit; and once at phase closure over the whole phase, which also covers personal data and deletion. Pass it the changed and new files (`git status --porcelain`).
+- `security-reviewer`: after changing secret handling, authentication, authorization, session, token or payment code, destructive or remote writes, or outside text reaching a shell, a file path or the screen, before the commit; and once at phase closure over the whole phase, which also covers personal data and deletion. Pass it the changed and new files (`git status --porcelain`); at phase closure, the file list from the closure box in `docs/todo.md`.
 
 ## Workflow (for every box)
 Where an installed plugin's instructions disagree with this file or `.claude/rules/` (how many tests, planning, commits, summary format), these rules win.
@@ -87,7 +89,7 @@ Where an installed plugin's instructions disagree with this file or `.claude/rul
    **Asked:** <decisions put to me before the commit, with my answer>
    **Next box:** ...
 
-   ✅ Box done — commit, push, git-cliff done. You can /clear.
+   ✅ Box done — commit and git-cliff done; <pushed | not pushed: why>. You can /clear.
    ```
 
 ## End of phase
