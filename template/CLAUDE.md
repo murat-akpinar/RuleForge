@@ -69,7 +69,7 @@ Where an installed plugin's instructions disagree with this file or `.claude/rul
 4. Mark the box `[x]`, update `docs/MAP.md`. Check:
    `git grep --untracked -n "START FEATURE:" -- . ':!.claude' ':!docs' ':!CLAUDE.md' ':!CHANGELOG.md'`
    every name in the output must appear in MAP.
-   If `CLAUDE.local.md` names a notes folder, follow its rule for writing a note now, before the commit.
+   If `CLAUDE.local.md` names a notes folder, follow its rule for offering a note in the summary.
 5. Commit and push. A `fix` commit gets a one-line body with the cause (`-m "fix: …" -m "Cause: …"`), so the history says why, not only what:
    ```
    git add -A
