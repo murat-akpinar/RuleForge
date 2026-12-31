@@ -25,11 +25,13 @@ paths:
 ## Finding the cause of a bug
 - Before any theory, have one command that shows the reported symptom itself, not a nearby failure, and run it. If none can be built, say what you tried and ask; don't fix blind.
 - When the cause isn't evident from that output, write down 2-3 possible causes, each with what would prove it wrong, and test them one at a time. A fix starts from a confirmed cause.
+- Once the cause is confirmed, search the whole repo for the same assumption, not only callers of the changed code. The same applies when new code needs a special case that older code lacks. Fix the siblings in this box or add a box for them; the summary names what was searched.
 - For an intermittent failure, first raise its rate (loop it, add load, narrow the timing); a single green run proves nothing.
 - Temporary debug output carries one tag, `[DEBUG-<box>]`, and `git grep --untracked -nF "[DEBUG-" -- . ':!.claude'` is empty before the commit.
 
 ## What the tests reach
 - Edge paths, not only the acceptance example: empty, missing, too long, the object deleted while shown, and every transition `state.md` lists.
+- A value from an outside system that the code doesn't recognise (a status, condition, enum) is never shown as success: it gets a neutral mark and its raw text. One test feeds an invented value.
 - A box that says "like <tool>" (kubectl, git, a reference API) compares its edge cases with that tool's real output: a missing input, ordering, case, an empty result.
 - A UI change is checked at the smallest supported size, not only the default one.
 - Process exits go through one cleanup path: normal exit, error, panic or uncaught exception, SIGTERM, a closed terminal or pipe. Each has a test, or a manual check named in the summary.
